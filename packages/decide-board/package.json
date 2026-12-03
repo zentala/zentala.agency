@@ -5,6 +5,11 @@
   "type": "module",
   "exports": {
     "./core": "./src/core/index.ts",
-    "./server": "./src/server/index.ts"
+    "./server": "./src/server/index.ts",
+    "./astro/handler": "./src/astro/answers-handler.ts",
+    "./astro": "./src/astro/index.ts"
+  },
+  "peerDependencies": {
+    "astro": "^5.11.0"
   }
 }
