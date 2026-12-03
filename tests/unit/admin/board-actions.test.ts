@@ -37,3 +37,31 @@ it('saves only edited cards and ignores controls outside the board', async () =>
   expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ answers: [{ id: 'T-3', choice: null, note: 'new note' }] })
   expect(document.querySelector('[data-decision-id="OUT"]')?.hasAttribute('data-changed')).toBe(false)
 })
+
+it('uses only the board fallback when clipboard access fails', async () => {
+  document.body.innerHTML = `
+    <textarea data-copy-text id="decoy">host text</textarea>
+    <div data-decide-board>
+      <div data-decision-id="T-1" data-saved-choice="" data-saved-note="">
+        <textarea>my answer</textarea>
+      </div>
+      <span data-board-status></span>
+      <div data-copy-fallback hidden><textarea data-copy-text></textarea></div>
+      <div data-action="copy"><button>Copy</button></div>
+    </div>`
+  vi.stubGlobal('isSecureContext', true)
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: vi.fn().mockRejectedValue(new Error('blocked')) } })
+  const execCommand = vi.fn().mockReturnValue(false)
+  Object.defineProperty(document, 'execCommand', { configurable: true, value: execCommand })
+  vi.resetModules()
+  await import('../../../packages/decide-board/src/client/actions')
+  const decoy = document.querySelector<HTMLTextAreaElement>('#decoy')!
+  const fallback = document.querySelector<HTMLTextAreaElement>('[data-decide-board] [data-copy-text]')!
+  ;(document.querySelector('[data-action="copy"] button') as HTMLButtonElement).click()
+  await vi.waitFor(() => expect(fallback.value).toContain('my answer'))
+  expect(decoy.value).toBe('host text')
+  expect(document.activeElement).toBe(fallback)
+  expect(document.activeElement).not.toBe(decoy)
+  Reflect.deleteProperty(navigator, 'clipboard')
+  Reflect.deleteProperty(document, 'execCommand')
+})

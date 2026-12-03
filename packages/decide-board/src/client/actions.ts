@@ -55,7 +55,7 @@ async function save() {
 }
 
 const fallback = root.querySelector<HTMLElement>('[data-copy-fallback]')
-const fallbackText = document.querySelector<HTMLTextAreaElement>('[data-copy-text]')
+const fallbackText = fallback?.querySelector<HTMLTextAreaElement>('[data-copy-text]')
 
 /**
  * execCommand copy from an off-screen textarea: works on plain http, where navigator.clipboard

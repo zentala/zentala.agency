@@ -26,7 +26,8 @@ const { item, saved, Button, SiteIcon, localizeLink } = Astro.props
 const name = `choice-${item.id}`
 const link = localizeLink(item.link)
 const isQuestion = item.kind === 'question'
-const noteOpen = Boolean(saved?.note)
+const savedNote = typeof saved?.note === 'string' ? saved.note : ''
+const noteOpen = Boolean(savedNote)
 const savedAt = saved
   ? new Date(saved.at).toLocaleString('pl-PL', { dateStyle: 'short', timeStyle: 'short' })
   : ''
@@ -36,7 +37,7 @@ const savedAt = saved
   class="decision"
   data-decision-id={item.id}
   data-saved-choice={item.kind === 'choice' && item.options.some((option) => option.letter === saved?.choice) ? saved?.choice : ''}
-  data-saved-note={(saved?.note ?? '').trim()}
+  data-saved-note={savedNote.trim()}
 >
   <div class="decision__head">
     <p class="decision__code">
@@ -101,7 +102,7 @@ const savedAt = saved
 
   <div class="decision__note" data-note hidden={!noteOpen}>
     <div class="field field--multiline">
-      <textarea id={`note-${item.id}`} name={`note-${item.id}`} rows="5" maxlength="2000" placeholder=" " class="field__control">{saved?.note ?? ''}</textarea>
+      <textarea id={`note-${item.id}`} name={`note-${item.id}`} rows="5" maxlength="2000" placeholder=" " class="field__control">{savedNote}</textarea>
       <label for={`note-${item.id}`} class="field__label">{isQuestion ? `Twoja odpowiedź na ${item.id} własnymi słowami` : `Notatka do ${item.id} (opcjonalnie)`}</label>
       <SiteIcon name="comments" size={32} class="field__icon" />
     </div>

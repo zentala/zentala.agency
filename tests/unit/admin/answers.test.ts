@@ -114,6 +114,14 @@ describe('answers store', () => {
     expect(readAnswers(freshPlan())).toEqual([])
   })
 
+  it('retains historical entries whose note is not a string', () => {
+    const plan = freshPlan()
+    mkdirSync(join(plan, 'answers'))
+    const historic = { at: '2026-01-01T00:00:00.000Z', id: 'T-1', note: 123 }
+    writeFileSync(join(plan, 'answers', '2026-01-01.jsonl'), JSON.stringify(historic) + '\n')
+    expect(readAnswers(plan)).toEqual([historic])
+  })
+
   it('keeps the latest answer per id across files and skips a damaged line', () => {
     const plan = freshPlan()
     mkdirSync(join(plan, 'answers'))
