@@ -9,3 +9,11 @@ Configure a project with an absolute `root`, a stable `project` identifier, and 
 An anchor is supplied by a trusted mapping adapter: `{ revision, block: { range, kind, text }, quote: { exact, offset }, raw? }`. Ranges are half-open UTF-16 offsets into the complete source. `quote.offset` is relative to rendered `block.text`; `raw` is `{ range, text }` and is checked against source separately. Component blocks require an explicit `invocation: { range }` association matching the block range. The core validates the recorded boundaries and text but does not prove a rendered-to-source mapping; callers must provide one proven by their renderer. Never infer a component prop association from unique text.
 
 Run the focused checks from the repository root with `node --test packages/review-layer/test/*.test.mjs`. The suite uses synthetic content under this package only.
+
+## Current limitations before integration
+
+The adapter rejects symlinks observed during validation and opens regular files with `O_NOFOLLOW` where Node exposes it, then compares file identity. Node's portable filesystem API does not expose descriptor-relative `openat`/`renameat`, and SQLite independently opens its lock path. A concurrent process able to replace a parent directory between validation and I/O can therefore still escape the configured roots. Do not expose this adapter to untrusted filesystem writers. This needs a reviewed native/OS-specific confined filesystem adapter before C2; Windows confinement and recovery have not been tested.
+
+The SQLite lock and filesystem work are synchronous. Lock contention can block the Node event loop for up to 15 seconds, so the C2 server must use a worker or a nonblocking, cross-process locking/storage adapter; changing to an asynchronous API alone does not make the synchronous database calls nonblocking. Thread JSON rename is the persistence commit point. A coordination cleanup failure after that point does not turn the committed operation into an error.
+
+`listWithDiagnostics` returns the threads and document-scoped diagnostics for empty files. Invalid nonempty JSON is rejected with its filename. Each document's `.gitignore` excludes SQLite coordination files and interrupted temporary writes but not thread JSON.

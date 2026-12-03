@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { spawn } from 'node:child_process'
+import { spawn, spawnSync } from 'node:child_process'
 import { createThread, list, reply, sourceRevision } from '../src/index.mjs'
 
 const base = path.resolve('packages/review-layer/test')
@@ -143,4 +143,54 @@ test('deleted document leaves thread readable and lock symlinks are refused', as
   await rm(lock)
   await symlink(path.join(root, 'outside-lock'), lock)
   await assert.rejects(reply(config, doc, { id: thread.id, rev: 1, by: 'agent', body: 'Answer' }), /Invalid lock file/)
+})
+
+test('cleanup failures after persistence do not report a failed write and close is always attempted', async () => {
+  const { locked } = await import('../src/lock.mjs')
+  let closed = false
+  const db = { exec(sql) { if (sql === 'COMMIT' || sql === 'ROLLBACK') throw Error(sql) }, close() { closed = true; throw Error('close') } }
+  assert.equal(locked('unused', () => 'persisted', () => db), 'persisted')
+  assert.equal(closed, true)
+  closed = false
+  assert.throws(() => locked('unused', () => { throw Error('write failed') }, () => db), /write failed/)
+  assert.equal(closed, true)
+})
+
+test('missing directories, diagnostics, JSON key order, and all collection overlap', async t => {
+  const { root, config, doc, anchor } = await fixture(t)
+  const { listWithDiagnostics } = await import('../src/index.mjs')
+  const thread = await createThread(config, doc, { anchor, by: 'owner', body: 'Q' })
+  const dir = path.join(root, 'src/content/.review/one/blog/a.md')
+  const file = path.join(dir, `${thread.id}.json`)
+  const data = JSON.parse(await readFile(file, 'utf8'))
+  data.doc = { file: data.doc.file, project: data.doc.project, collection: data.doc.collection }
+  await writeFile(file, JSON.stringify(data))
+  await writeFile(path.join(dir, 'empty.json'), '')
+  let result = await listWithDiagnostics(config, doc)
+  assert.equal(result.threads.length, 1)
+  assert.deepEqual(result.diagnostics, [{ file: 'empty.json', code: 'empty-thread' }])
+  await writeFile(path.join(dir, 'bad.json'), '{')
+  await assert.rejects(list(config, doc), /bad\.json/)
+  await rm(path.join(dir, 'bad.json'))
+  await rm(path.join(root, 'src/content/blog'), { recursive: true })
+  await mkdir(path.join(root, 'src/content/blog'))
+  result = await listWithDiagnostics(config, doc)
+  assert.equal(result.threads[0].anchorState, 'outdated')
+  await assert.rejects(list({ ...config, collections: { ...config.collections, hidden: 'src/content' } }, doc), /overlaps/)
+  await assert.rejects(list(config, { ...doc, file: 'CON.txt' }), /Invalid/)
+})
+
+test('invalid new thread creates no store and git ignores only coordination files', async t => {
+  const { root, config, doc, anchor } = await fixture(t)
+  await assert.rejects(createThread(config, doc, { anchor, by: 'owner', body: '' }), /body/)
+  await assert.rejects(readdir(path.join(root, 'src/content/.review')), { code: 'ENOENT' })
+  await createThread(config, doc, { anchor, by: 'owner', body: 'Q' })
+  const dir = path.join(root, 'src/content/.review/one/blog/a.md')
+  const ignored = await readFile(path.join(dir, '.gitignore'), 'utf8')
+  assert.match(ignored, /\.lock\.sqlite\*/)
+  assert.doesNotMatch(ignored, /^\*\.json$/m)
+  const names = await readdir(dir)
+  const json = names.find(name => name.endsWith('.json'))
+  assert.equal(spawnSync('git', ['check-ignore', '--no-index', path.join(dir, '.lock.sqlite')]).status, 0)
+  assert.equal(spawnSync('git', ['check-ignore', '--no-index', path.join(dir, json)]).status, 1)
 })

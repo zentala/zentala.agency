@@ -7,7 +7,7 @@ function inside(root, target) {
 }
 
 export function relativePath(value) {
-  if (typeof value !== 'string' || !value || value.includes('\\') || path.posix.isAbsolute(value) || value.split('/').some(part => !part || part === '.' || part === '..')) throw new Error('Invalid relative path')
+  if (typeof value !== 'string' || !value || value.includes('\\') || path.posix.isAbsolute(value) || value.split('/').some(part => !part || part === '.' || part === '..' || /[<>:"|?*\x00-\x1f]/.test(part) || /[. ]$/.test(part) || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(part))) throw new Error('Invalid relative path')
   return value
 }
 
@@ -28,7 +28,11 @@ export async function context(config, doc, create = false, allowMissing = false)
   const root = await realpath(config.root)
   const collection = relativePath(doc.collection)
   if (collection.includes('/') || !Object.hasOwn(config.collections, collection)) throw new Error('Unknown collection')
-  const content = await directory(root, relativePath(config.collections[collection]))
+  const collectionPath = relativePath(config.collections[collection])
+  const content = await directory(root, collectionPath).catch(error => {
+    if (allowMissing && error.code === 'ENOENT') return path.join(root, collectionPath)
+    throw error
+  })
   const file = relativePath(doc.file)
   const source = path.join(content, file)
   let sourceReal = source
@@ -38,7 +42,7 @@ export async function context(config, doc, create = false, allowMissing = false)
     current = path.join(current, part)
     let stat
     try { stat = await lstat(current) } catch (error) {
-      if (allowMissing && error.code === 'ENOENT' && index === components.length - 1) break
+      if (allowMissing && error.code === 'ENOENT') break
       throw error
     }
     if (stat.isSymbolicLink()) throw new Error('Symlink document')
@@ -50,7 +54,10 @@ export async function context(config, doc, create = false, allowMissing = false)
   sourceReal = source
   const storePath = relativePath(config.store ?? 'src/content/.review')
   if (storePath !== 'src/content/.review' && !storePath.startsWith('src/content/.review/')) throw new Error('Invalid store location')
-  if (config.collections[collection] === storePath || config.collections[collection].startsWith(`${storePath}/`) || storePath.startsWith(`${config.collections[collection]}/`)) throw new Error('Store overlaps collection')
+  for (const value of Object.values(config.collections)) {
+    const collectionRoot = relativePath(value)
+    if (collectionRoot === storePath || collectionRoot.startsWith(`${storePath}/`) || storePath.startsWith(`${collectionRoot}/`)) throw new Error('Store overlaps collection')
+  }
   const store = create ? await directory(root, storePath, true) : await directory(root, storePath).catch(error => { if (error.code === 'ENOENT') return null; throw error })
   return { root, source: sourceReal, store, identity: { project: config.project, collection, file } }
 }

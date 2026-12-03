@@ -1,6 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto'
-import { lstatSync, readFileSync, readdirSync, unlinkSync } from 'node:fs'
-import { readFile } from 'node:fs/promises'
+import { closeSync, constants, fstatSync, linkSync, lstatSync, openSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { context, directory } from './paths.mjs'
 import { atomicWrite, locked } from './lock.mjs'
@@ -34,9 +33,30 @@ function validateAnchor(anchor, source) {
   return structuredClone(anchor)
 }
 
-function regular(file) {
-  if (!lstatSync(file).isFile()) throw new Error('Invalid store file')
+function readRegular(file) {
+  const fd = openSync(file, constants.O_RDONLY | (constants.O_NOFOLLOW ?? 0))
+  try {
+    const opened = fstatSync(fd)
+    const current = lstatSync(file)
+    if (!opened.isFile() || !current.isFile() || opened.dev !== current.dev || opened.ino !== current.ino) throw new Error('Invalid store file')
+    return readFileSync(fd, 'utf8')
+  } finally { closeSync(fd) }
 }
+
+function ensureIgnore(dir) {
+  const file = path.join(dir, '.gitignore')
+  const temporary = path.join(dir, `.gitignore.${randomUUID()}.tmp`)
+  const expected = '.lock.sqlite*\n.*.json.*.tmp\n.gitignore.*.tmp\n'
+  try {
+    writeFileSync(temporary, expected, { flag: 'wx', mode: 0o600 })
+    try { linkSync(temporary, file) } catch (error) { if (error.code !== 'EEXIST') throw error }
+  } finally {
+    try { unlinkSync(temporary) } catch (error) { if (error.code !== 'ENOENT') throw error }
+  }
+  const contents = readRegular(file).split(/\r?\n/)
+  if (!contents.includes('.lock.sqlite*') || !contents.includes('.*.json.*.tmp') || !contents.includes('.gitignore.*.tmp')) throw new Error('Review store .gitignore lacks coordination rules')
+}
+
 
 async function access(config, doc, create = false, allowMissing = false) {
   const ctx = await context(config, doc, create, allowMissing)
@@ -49,25 +69,31 @@ async function access(config, doc, create = false, allowMissing = false) {
   return { ...ctx, threadsDir }
 }
 
-function load(ctx) {
+function load(ctx, diagnostics = []) {
   if (!ctx.threadsDir) return []
-  return readdirSync(ctx.threadsDir).filter(name => name.endsWith('.json')).map(name => {
+  const threads = []
+  for (const name of readdirSync(ctx.threadsDir).filter(name => name.endsWith('.json'))) {
     const file = path.join(ctx.threadsDir, name)
-    regular(file)
-    const value = JSON.parse(readFileSync(file, 'utf8'))
-    if (value.formatVersion !== 1 || JSON.stringify(value.doc) !== JSON.stringify(ctx.identity) || `${value.id}.json` !== name || !Array.isArray(value.messages)) throw new Error('Invalid thread file')
-    return value
-  })
+    const text = readRegular(file)
+    if (!text.length) { diagnostics.push({ file: name, code: 'empty-thread' }); continue }
+    let value
+    try { value = JSON.parse(text) } catch { throw new Error(`Malformed thread JSON: ${name}`) }
+    const doc = value?.doc
+    if (value.formatVersion !== 1 || doc?.project !== ctx.identity.project || doc?.collection !== ctx.identity.collection || doc?.file !== ctx.identity.file || `${value.id}.json` !== name || !Array.isArray(value.messages)) throw new Error(`Invalid thread file: ${name}`)
+    threads.push(value)
+  }
+  return threads
 }
 
 async function update(config, doc, change) {
   const ctx = await access(config, doc, true)
+  ensureIgnore(ctx.threadsDir)
   return locked(path.join(ctx.threadsDir, '.lock.sqlite'), () => {
     for (const name of readdirSync(ctx.threadsDir)) {
       if (/^\.[0-9a-f-]+\.json\.[0-9a-f-]+\.tmp$/.test(name)) unlinkSync(path.join(ctx.threadsDir, name))
     }
     const state = { threads: load(ctx) }
-    const source = readFileSync(ctx.source, 'utf8')
+    const source = readRegular(ctx.source)
     const result = change(state, source)
     const file = path.join(ctx.threadsDir, `${result.id}.json`)
     atomicWrite(file, { ...result, formatVersion: 1, doc: ctx.identity })
@@ -77,14 +103,24 @@ async function update(config, doc, change) {
 
 export const sourceRevision = hash
 
-export async function list(config, doc) {
+export async function listWithDiagnostics(config, doc) {
   const ctx = await access(config, doc, false, true)
-  const threads = load(ctx)
-  const revision = await readFile(ctx.source, 'utf8').then(hash).catch(error => { if (error.code === 'ENOENT') return null; throw error })
-  return threads.map(thread => ({ ...thread, anchorState: thread.anchor.revision === revision ? 'attached' : 'outdated' }))
+  const diagnostics = []
+  const threads = load(ctx, diagnostics)
+  let revision
+  try { revision = hash(readRegular(ctx.source)) } catch (error) { if (error.code !== 'ENOENT') throw error; revision = null }
+  return { threads: threads.map(thread => ({ ...thread, anchorState: thread.anchor.revision === revision ? 'attached' : 'outdated' })), diagnostics }
+}
+
+export async function list(config, doc) {
+  return (await listWithDiagnostics(config, doc)).threads
 }
 
 export async function createThread(config, doc, input) {
+  required(input.by, 'author')
+  required(input.body, 'body')
+  const initial = await context(config, doc)
+  validateAnchor(input.anchor, readRegular(initial.source))
   return update(config, doc, (state, source) => {
     const anchor = validateAnchor(input.anchor, source)
     const now = new Date().toISOString()
@@ -96,6 +132,11 @@ export async function createThread(config, doc, input) {
 }
 
 export async function reply(config, doc, input) {
+  required(input.by, 'author')
+  required(input.body, 'body')
+  required(input.id, 'thread id')
+  if (!Number.isSafeInteger(input.rev)) throw new Error('Invalid thread revision')
+  if (!(await list(config, doc)).some(thread => thread.id === input.id)) throw new Error('Thread not found')
   return update(config, doc, state => {
     const thread = state.threads.find(item => item.id === input.id)
     if (!thread) throw new Error('Thread not found')
@@ -110,6 +151,12 @@ export async function reply(config, doc, input) {
 }
 
 export async function resolve(config, doc, input) {
+  required(input.by, 'author')
+  required(input.note, 'note')
+  required(input.id, 'thread id')
+  if (!Number.isSafeInteger(input.rev)) throw new Error('Invalid thread revision')
+  if (!['done', 'declined', 'outdated', 'removed', 'open'].includes(input.status)) throw new Error('Invalid status')
+  if (!(await list(config, doc)).some(thread => thread.id === input.id)) throw new Error('Thread not found')
   return update(config, doc, state => {
     const thread = state.threads.find(item => item.id === input.id)
     if (!thread) throw new Error('Thread not found')

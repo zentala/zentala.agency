@@ -23,6 +23,7 @@ export interface Thread {
   resolution?: { by: string; note: string; at: string; status: Thread['status'] }
 }
 export function sourceRevision(source: string): string
+export function listWithDiagnostics(config: ReviewConfig, doc: DocumentIdentity): Promise<{ threads: Array<Thread & { anchorState: 'attached' | 'outdated' }>; diagnostics: Array<{ file: string; code: 'empty-thread' }> }>
 export function list(config: ReviewConfig, doc: DocumentIdentity): Promise<Array<Thread & { anchorState: 'attached' | 'outdated' }>>
 export function createThread(config: ReviewConfig, doc: DocumentIdentity, input: { anchor: Anchor; by: string; body: string }): Promise<Thread>
 export function reply(config: ReviewConfig, doc: DocumentIdentity, input: { id: string; rev: number; by: string; body: string }): Promise<Thread>
