@@ -4,7 +4,7 @@
  */
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { validateAnswers } from '../core/answers'
-import { createDecisionReader } from '../server/reader'
+import { resolveDecisionReader, type DecisionSource } from '../server/reader'
 
 export const ANSWERS_ROUTE = '/__admin/answers'
 export const MAX_BODY_BYTES = 64 * 1024
@@ -40,12 +40,12 @@ function readBody(req: IncomingMessage): Promise<string | null> {
  * Answers a POST from any device that reaches the dev server (owner decision INF-5, no origin
  * check): 405 for another method, 415 for non-JSON,
  * 413 for a body over 64 KB, 400 for invalid answers, otherwise `{ ok, saved }`.
- * @param planDir configured project plan folder
+ * @param source shared reader, reader provider, or project plan folder
  */
 export async function handleAnswersRequest(
   req: IncomingMessage,
   res: ServerResponse,
-  planDir: string | (() => string),
+  source: DecisionSource,
 ): Promise<void> {
   if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'POST only' })
   if (!header(req, 'content-type')?.toLowerCase().startsWith('application/json')) {
@@ -59,7 +59,7 @@ export async function handleAnswersRequest(
   } catch {
     return send(res, 400, { ok: false, error: 'invalid JSON' })
   }
-  const reader = createDecisionReader(typeof planDir === 'string' ? planDir : planDir())
+  const reader = resolveDecisionReader(source)
   const validation = validateAnswers(body, reader.readDecisions().items)
   if (!validation.ok) return send(res, 400, { ok: false, error: validation.error })
   send(res, 200, { ok: true, saved: reader.appendAnswers(validation.answers) })

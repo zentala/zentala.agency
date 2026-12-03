@@ -35,8 +35,8 @@ const savedAt = saved
 <div
   class="decision"
   data-decision-id={item.id}
-  data-saved-choice={saved?.choice ?? ''}
-  data-saved-note={saved?.note ?? ''}
+  data-saved-choice={item.kind === 'choice' && item.options.some((option) => option.letter === saved?.choice) ? saved?.choice : ''}
+  data-saved-note={(saved?.note ?? '').trim()}
 >
   <div class="decision__head">
     <p class="decision__code">

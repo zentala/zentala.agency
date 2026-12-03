@@ -1,0 +1,39 @@
+// @vitest-environment jsdom
+import { afterEach, expect, it, vi } from 'vitest'
+
+afterEach(() => {
+  vi.unstubAllGlobals()
+  document.body.innerHTML = ''
+})
+
+it('saves only edited cards and ignores controls outside the board', async () => {
+  document.body.innerHTML = `
+    <div data-action="save"><button>Outside save</button></div>
+    <div data-decision-id="OUT"><textarea>outside</textarea></div>
+    <div data-decide-board>
+      <div data-board-endpoint="/__admin/answers">
+        <div data-decision-id="T-1" data-saved-choice="A" data-saved-note="old note">
+          <input type="radio" checked value="A"><textarea>  old note  </textarea>
+        </div>
+        <div data-decision-id="T-2" data-saved-choice="" data-saved-note="former choice note">
+          <input type="radio" value="A"><textarea>former choice note</textarea>
+        </div>
+        <div data-decision-id="T-3" data-saved-choice="" data-saved-note="">
+          <textarea>new note</textarea>
+        </div>
+        <span data-board-status></span><div data-action="save"><button>Save</button></div>
+      </div>
+    </div>`
+  const fetchMock = vi.fn().mockResolvedValue({ ok: true, json: async () => ({ ok: true, saved: 1 }) })
+  vi.stubGlobal('fetch', fetchMock)
+  vi.resetModules()
+  await import('../../../packages/decide-board/src/client/actions')
+  expect(document.querySelector('[data-decision-id="T-1"]')?.hasAttribute('data-changed')).toBe(false)
+  expect(document.querySelector('[data-decision-id="T-2"]')?.hasAttribute('data-changed')).toBe(false)
+  ;(document.querySelector('[data-action="save"] button') as HTMLButtonElement).click()
+  expect(fetchMock).not.toHaveBeenCalled()
+  ;(document.querySelector('[data-decide-board] [data-action="save"] button') as HTMLButtonElement).click()
+  await vi.waitFor(() => expect(fetchMock).toHaveBeenCalledOnce())
+  expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({ answers: [{ id: 'T-3', choice: null, note: 'new note' }] })
+  expect(document.querySelector('[data-decision-id="OUT"]')?.hasAttribute('data-changed')).toBe(false)
+})

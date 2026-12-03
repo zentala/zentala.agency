@@ -3,11 +3,11 @@
 Private development-only decision board. The package is UNLICENSED.
 
 Import `@internal/decide-board/core` for parsing and projections and
-`@internal/decide-board/astro` for the development answers integration. Pass a
-plan directory or a function resolving it to `decideBoardIntegration`; the
-function is called only after the HTTP request passes the protocol guards.
+`@internal/decide-board/astro` for the development answers integration. Pass a shared `DecisionReader`, a plan directory, or a provider for either to
+`decideBoardIntegration`. Use the same reader or provider for the host board
+and index. Providers are called only after HTTP protocol guards pass.
 
-Import `@internal/decide-board/ui` for the Astro board. Pass `decide`, `answers`,
+Import `@internal/decide-board/ui` for the Astro board. Pass `reader` (or `decide` and `answers`),
 `Section`, `SectionHeader`, `Button`, `SiteIcon` and `localizeLink`. The host
 owns the outer page, link mapping, and those presentation components. An
 optional `endpoint` overrides `/__admin/answers`. The UI imports the package's

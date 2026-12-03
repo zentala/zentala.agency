@@ -16,5 +16,5 @@ const board = buildBoard(decide.items, answers)
 ---
 <Layout title="Decyzje do podjęcia" description="Pytania do właściciela. Tylko dev." noindex>
   <Hero eyebrow="Tylko dev" title="Decyzje do podjęcia" subtitle={decide.missing ? 'Brak pliku DECIDE.md' : `${board.openCount} otwartych, ${board.answeredCount} z odpowiedzią`} />
-  <SharedDecisionBoard {decide} {answers} {Button} {SiteIcon} {Section} {SectionHeader} {localizeLink} />
+  <SharedDecisionBoard {reader} {Button} {SiteIcon} {Section} {SectionHeader} {localizeLink} />
 </Layout>

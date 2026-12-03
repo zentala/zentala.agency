@@ -180,6 +180,10 @@ function readDecideFile(planDir) {
 }
 
 // src/server/reader.ts
+function resolveDecisionReader(source) {
+  const resolved = typeof source === "function" ? source() : source;
+  return typeof resolved === "string" ? createDecisionReader(resolved) : resolved;
+}
 function createDecisionReader(planDir) {
   return {
     planDir,
@@ -216,7 +220,7 @@ function readBody(req) {
     );
   });
 }
-async function handleAnswersRequest(req, res, planDir) {
+async function handleAnswersRequest(req, res, source) {
   if (req.method !== "POST") return send(res, 405, { ok: false, error: "POST only" });
   if (!header(req, "content-type")?.toLowerCase().startsWith("application/json")) {
     return send(res, 415, { ok: false, error: "Content-Type must be application/json" });
@@ -229,20 +233,20 @@ async function handleAnswersRequest(req, res, planDir) {
   } catch {
     return send(res, 400, { ok: false, error: "invalid JSON" });
   }
-  const reader = createDecisionReader(typeof planDir === "string" ? planDir : planDir());
+  const reader = resolveDecisionReader(source);
   const validation = validateAnswers(body, reader.readDecisions().items);
   if (!validation.ok) return send(res, 400, { ok: false, error: validation.error });
   send(res, 200, { ok: true, saved: reader.appendAnswers(validation.answers) });
 }
 
 // src/astro/index.ts
-function decideBoardIntegration(planDir) {
+function decideBoardIntegration(source) {
   return {
     name: "decide-board-answers",
     hooks: {
       "astro:server:setup": ({ server }) => {
         server.middlewares.use(ANSWERS_ROUTE, (req, res) => {
-          void handleAnswersRequest(req, res, planDir);
+          void handleAnswersRequest(req, res, source);
         });
       }
     }

@@ -171,8 +171,10 @@ describe('POST handler on a real server', () => {
   })
 
   it('rejects an unknown id and a bad choice with 400', async () => {
-    expect((await post(JSON.stringify({ answers: [{ id: 'NOPE', choice: 'A' }] }))).status).toBe(400)
-    expect((await post(JSON.stringify({ answers: [{ id: 'T-1', choice: 'Z' }] }))).status).toBe(400)
+    mkdirSync(plan, { recursive: true })
+    writeFileSync(join(plan, 'DECIDE.md'), DECIDE, 'utf8')
+    expect(await post(JSON.stringify({ answers: [{ id: 'NOPE', choice: 'A' }] }))).toEqual({ status: 400, json: { ok: false, error: 'unknown id NOPE' } })
+    expect(await post(JSON.stringify({ answers: [{ id: 'T-1', choice: 'Z' }] }))).toEqual({ status: 400, json: { ok: false, error: 'T-1 has no option Z' } })
   })
 
   it('rejects non-JSON content, invalid JSON and a body over 64 KB', async () => {
@@ -257,5 +259,33 @@ describe('lazy plan resolution', () => {
     shouldThrow = false
     expect(await send('POST', 'application/json', '{"answers":[]}')).toEqual({ status: 200, body: { ok: true, saved: 0 } })
     expect(calls).toBe(1)
+  })
+})
+
+describe('configured reader', () => {
+  it('uses the same visible decisions for validation, append, and reload', async () => {
+    const parsed = parseDecide(DECIDE)
+    let saved: import('@internal/decide-board/core').SavedAnswer[] = []
+    const reader = {
+      readDecisions: () => ({ ...parsed, missing: false, path: 'synthetic-provider' }),
+      readAnswers: () => saved,
+      appendAnswers: (answers: import('@internal/decide-board/core').CheckedAnswer[]) => {
+        saved = answers.map((answer) => ({ ...answer, at: '2026-01-01T00:00:00Z' }))
+        return answers.length
+      },
+    }
+    let calls = 0
+    const provider = () => { calls++; return reader }
+    expect(reader.readDecisions().items.map((item) => item.id)).toContain('T-1')
+    const stream = new PassThrough()
+    const req = Object.assign(stream, { method: 'POST', headers: { 'content-type': 'application/json' } }) as unknown as IncomingMessage
+    let status = 0
+    let body = ''
+    const res = { setHeader() {}, end(chunk: string) { body = chunk }, set statusCode(value: number) { status = value } } as unknown as ServerResponse
+    const done = handleAnswersRequest(req, res, provider)
+    stream.end(JSON.stringify({ answers: [{ id: 'T-1', choice: 'A', note: 'provider note' }] }))
+    await done
+    expect({ status, body: JSON.parse(body), calls }).toEqual({ status: 200, body: { ok: true, saved: 1 }, calls: 1 })
+    expect(reader.readAnswers()).toMatchObject([{ id: 'T-1', choice: 'A', note: 'provider note' }])
   })
 })

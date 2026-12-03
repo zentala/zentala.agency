@@ -1,6 +1,7 @@
 import { formatAnswerLine, NOTE_ONLY_LABEL } from '../core/answer-text'
 
-const ENDPOINT = document.querySelector<HTMLElement>('[data-board-endpoint]')?.dataset.boardEndpoint ?? '/__admin/answers'
+function initBoard(root: HTMLElement) {
+const ENDPOINT = root.querySelector<HTMLElement>('[data-board-endpoint]')?.dataset.boardEndpoint ?? '/__admin/answers'
 
 interface Entry {
   card: HTMLElement
@@ -9,16 +10,16 @@ interface Entry {
   note: string
 }
 
-const status = document.querySelector<HTMLElement>('[data-board-status]')
+const status = root.querySelector<HTMLElement>('[data-board-status]')
 const say = (text: string) => {
   if (status) status.textContent = text
 }
 
 const entries = (): Entry[] =>
-  [...document.querySelectorAll<HTMLElement>('[data-decision-id]')].flatMap((card) => {
+  [...root.querySelectorAll<HTMLElement>('[data-decision-id]')].flatMap((card) => {
     const id = card.dataset.decisionId ?? ''
     const choice = card.querySelector<HTMLInputElement>('input[type="radio"]:checked')?.value
-    const note = document.querySelector<HTMLTextAreaElement>(`textarea[name="note-${id}"]`)?.value ?? ''
+    const note = card.querySelector<HTMLTextAreaElement>('textarea')?.value ?? ''
     const trimmed = note.trim()
     return choice || trimmed ? [{ card, id, choice: choice ?? null, note: trimmed }] : []
   })
@@ -53,7 +54,7 @@ async function save() {
   }
 }
 
-const fallback = document.querySelector<HTMLElement>('[data-copy-fallback]')
+const fallback = root.querySelector<HTMLElement>('[data-copy-fallback]')
 const fallbackText = document.querySelector<HTMLTextAreaElement>('[data-copy-text]')
 
 /**
@@ -65,20 +66,20 @@ function copyWithSelection(text: string): boolean {
   area.value = text
   area.setAttribute('readonly', '')
   area.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0'
-  document.body.append(area)
+  root.append(area)
   area.focus()
   area.setSelectionRange(0, text.length)
   let copyEventFired = false
   const onCopy = () => {
     copyEventFired = true
   }
-  document.addEventListener('copy', onCopy, { once: true })
+  area.addEventListener('copy', onCopy, { once: true })
   try {
     return document.execCommand('copy') && copyEventFired
   } catch {
     return false
   } finally {
-    document.removeEventListener('copy', onCopy)
+    area.removeEventListener('copy', onCopy)
     area.remove()
   }
 }
@@ -116,7 +117,7 @@ async function copy() {
 /** Marks cards whose choice or note differs from the saved state ("zmieniona"). */
 function markChanged() {
   const changed = new Set(entries().filter(isChanged).map(({ id }) => id))
-  document.querySelectorAll<HTMLElement>('[data-decision-id]').forEach((card) => {
+  root.querySelectorAll<HTMLElement>('[data-decision-id]').forEach((card) => {
     card.toggleAttribute('data-changed', changed.has(card.dataset.decisionId ?? ''))
   })
 }
@@ -133,13 +134,13 @@ function openNote(card: HTMLElement, focus: boolean) {
 
 /** A note with content is always visible: a draft the browser restored after a reload counts. */
 function openFilledNotes() {
-  document.querySelectorAll<HTMLElement>('[data-decision-id]').forEach((card) => {
+  root.querySelectorAll<HTMLElement>('[data-decision-id]').forEach((card) => {
     if (noteField(card)?.value.trim()) openNote(card, false)
   })
   markChanged()
 }
 
-document.querySelectorAll<HTMLElement>('[data-note-toggle]').forEach((toggle) => {
+root.querySelectorAll<HTMLElement>('[data-note-toggle]').forEach((toggle) => {
   toggle.addEventListener('click', () => {
     const card = toggle.closest<HTMLElement>('[data-decision-id]')
     if (card) openNote(card, true)
@@ -148,7 +149,10 @@ document.querySelectorAll<HTMLElement>('[data-note-toggle]').forEach((toggle) =>
 openFilledNotes()
 window.addEventListener('pageshow', openFilledNotes)
 
-document.addEventListener('input', markChanged)
-document.addEventListener('change', markChanged)
-document.querySelector('[data-action="save"]')?.addEventListener('click', () => void save().then(markChanged))
-document.querySelector('[data-action="copy"]')?.addEventListener('click', () => void copy())
+root.addEventListener('input', markChanged)
+root.addEventListener('change', markChanged)
+root.querySelector('[data-action="save"]')?.addEventListener('click', () => void save().then(markChanged))
+root.querySelector('[data-action="copy"]')?.addEventListener('click', () => void copy())
+}
+
+document.querySelectorAll<HTMLElement>('[data-decide-board]').forEach(initBoard)

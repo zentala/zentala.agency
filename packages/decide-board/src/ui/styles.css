@@ -1,4 +1,4 @@
-.sr-only {
+:where([data-decide-board]) .sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -9,38 +9,38 @@
   white-space: nowrap;
   border-width: 0;
 }
-.hidden {
+:where([data-decide-board]) .hidden {
   display: none;
 }
-.text-fg-secondary {
+:where([data-decide-board]) .text-fg-secondary {
   color: var(--color-text-secondary);
 }
-@keyframes enter {
+@keyframes decide-board-enter {
   from {
     opacity: var(--tw-enter-opacity, 1);
     transform: translate3d(var(--tw-enter-translate-x, 0), var(--tw-enter-translate-y, 0), 0) scale3d(var(--tw-enter-scale, 1), var(--tw-enter-scale, 1), var(--tw-enter-scale, 1)) rotate(var(--tw-enter-rotate, 0));
   }
 }
-@keyframes exit {
+@keyframes decide-board-exit {
   to {
     opacity: var(--tw-exit-opacity, 1);
     transform: translate3d(var(--tw-exit-translate-x, 0), var(--tw-exit-translate-y, 0), 0) scale3d(var(--tw-exit-scale, 1), var(--tw-exit-scale, 1), var(--tw-exit-scale, 1)) rotate(var(--tw-exit-rotate, 0));
   }
 }
-.figure {
+:where([data-decide-board]) .figure {
   font-size: 1.875rem;
   line-height: 2.25rem;
   font-weight: 300;
   color: var(--color-text);
 }
 
-.label {
+:where([data-decide-board]) .label {
   font-size: 0.875rem;
   line-height: 1.25rem;
   color: var(--color-text-muted);
 }
 
-.raw {
+:where([data-decide-board]) .raw {
   font-size: 0.875rem;
   line-height: 1.25rem;
   color: var(--color-text-secondary);
@@ -48,7 +48,7 @@
   font-family: ui-monospace, monospace;
 }
 
-.deferred__summary {
+:where([data-decide-board]) .deferred__summary {
   font-size: 1.125rem;
   line-height: 1.75rem;
   color: var(--color-text-secondary);
@@ -61,79 +61,79 @@
   animation-timing-function: var(--ease-standard);
 }
 
-.deferred__summary:hover {
+:where([data-decide-board]) .deferred__summary:hover {
   color: var(--color-text);
 }
 
-.deferred__summary {
+:where([data-decide-board]) .deferred__summary {
   cursor: pointer;
   padding-left: 4rem;
   padding-right: 4rem;
 }
 @media (max-width: 1440px) {
-  .deferred__summary {
+  :where([data-decide-board]) .deferred__summary {
     padding-left: 3rem;
     padding-right: 3rem;
   }
 }
 @media (max-width: 1000px) {
-  .deferred__summary {
+  :where([data-decide-board]) .deferred__summary {
     padding-left: 2rem;
     padding-right: 2rem;
   }
 }
 @media (max-width: 770px) {
-  .deferred__summary {
+  :where([data-decide-board]) .deferred__summary {
     padding-left: 1.5rem;
     padding-right: 1.5rem;
   }
 }
 @media (max-width: 480px) {
-  .deferred__summary {
+  :where([data-decide-board]) .deferred__summary {
     padding-left: 1rem;
     padding-right: 1rem;
   }
 }
-.deferred__summary {
+:where([data-decide-board]) .deferred__summary {
   padding-top: 1.5rem;
   padding-bottom: 1.5rem;
 }
 @media (max-width: 1440px) {
-  .deferred__summary {
+  :where([data-decide-board]) .deferred__summary {
     padding-top: 1.25rem;
     padding-bottom: 1.25rem;
   }
 }
 @media (max-width: 1000px) {
-  .deferred__summary {
+  :where([data-decide-board]) .deferred__summary {
     padding-top: 1rem;
     padding-bottom: 1rem;
   }
 }
 @media (max-width: 770px) {
-  .deferred__summary {
+  :where([data-decide-board]) .deferred__summary {
     padding-top: 0.75rem;
     padding-bottom: 0.75rem;
   }
 }
 @media (max-width: 480px) {
-  .deferred__summary {
+  :where([data-decide-board]) .deferred__summary {
     padding-top: 0.5rem;
     padding-bottom: 0.5rem;
   }
 }
 
 /* Room for the sticky bar, so the last note field can scroll clear of it. */
-.admin-content {
+:where([data-decide-board]) .admin-content {
   padding-bottom: var(--admin-bar-height);
 }
 @media (max-width: 480px) {
-  .admin-content {
+  :where([data-decide-board]) .admin-content {
     padding-bottom: calc(var(--admin-bar-height) + var(--chat-bubble-reserve));
   }
 }
 
-.admin-board {
+:where([data-decide-board]) .admin-board {
   --admin-bar-height: 5rem;
   --chat-bubble-reserve: 6.75rem;
 }
@@ -141,19 +141,19 @@
 /* The site chat bubble (hub widget.js) is a fixed 100x100 px frame in the bottom-right
    corner and the dev "Warianty" chip sits bottom-left. On narrow screens there is no room
    between them, so the bar rides above both instead of squeezing between them. */
-.admin-bar-wrap {
+:where([data-decide-board]) .admin-bar-wrap {
   position: sticky;
   bottom: 0;
   z-index: 10;
 }
 @media (max-width: 480px) {
-  .admin-bar-wrap {
+  :where([data-decide-board]) .admin-bar-wrap {
     bottom: var(--chat-bubble-reserve);
   }
 }
 
 /* Buttons sit at the right, clear of the chip on the left. */
-.admin-bar {
+:where([data-decide-board]) .admin-bar {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
@@ -163,53 +163,53 @@
   padding-right: 4rem;
 }
 @media (max-width: 1440px) {
-  .admin-bar {
+  :where([data-decide-board]) .admin-bar {
     padding-left: 3rem;
     padding-right: 3rem;
   }
 }
 @media (max-width: 1000px) {
-  .admin-bar {
+  :where([data-decide-board]) .admin-bar {
     padding-left: 2rem;
     padding-right: 2rem;
   }
 }
 @media (max-width: 770px) {
-  .admin-bar {
+  :where([data-decide-board]) .admin-bar {
     padding-left: 1.5rem;
     padding-right: 1.5rem;
   }
 }
 @media (max-width: 480px) {
-  .admin-bar {
+  :where([data-decide-board]) .admin-bar {
     padding-left: 1rem;
     padding-right: 1rem;
   }
 }
-.admin-bar {
+:where([data-decide-board]) .admin-bar {
   padding-top: 1.5rem;
   padding-bottom: 1.5rem;
 }
 @media (max-width: 1440px) {
-  .admin-bar {
+  :where([data-decide-board]) .admin-bar {
     padding-top: 1.25rem;
     padding-bottom: 1.25rem;
   }
 }
 @media (max-width: 1000px) {
-  .admin-bar {
+  :where([data-decide-board]) .admin-bar {
     padding-top: 1rem;
     padding-bottom: 1rem;
   }
 }
 @media (max-width: 770px) {
-  .admin-bar {
+  :where([data-decide-board]) .admin-bar {
     padding-top: 0.75rem;
     padding-bottom: 0.75rem;
   }
 }
 @media (max-width: 480px) {
-  .admin-bar {
+  :where([data-decide-board]) .admin-bar {
     padding-top: 0.5rem;
     padding-bottom: 0.5rem;
   }
@@ -218,48 +218,48 @@
 /* From tablet width up the bar sits at the bottom edge, so keep the buttons out of the
    chat bubble. Doubled class so the responsive padding mixin's media rules do not win. */
 @media (min-width: 481px) {
-  .admin-bar.admin-bar {
+  :where([data-decide-board]) .admin-bar.admin-bar {
     padding-right: var(--chat-bubble-reserve);
   }
 }
 
-.admin-bar__buttons {
+:where([data-decide-board]) .admin-bar__buttons {
   display: flex;
   gap: 0.5rem;
 }
 @media (max-width: 480px) {
-  .admin-bar__buttons .button {
+  :where([data-decide-board]) .admin-bar__buttons .button {
     padding-inline: 0.75rem;
   }
 }
 
-.admin-bar__status {
+:where([data-decide-board]) .admin-bar__status {
   font-size: 0.875rem;
   line-height: 1.25rem;
   color: var(--color-text-secondary);
   text-align: right;
 }
-.admin-bar__status:empty {
+:where([data-decide-board]) .admin-bar__status:empty {
   display: none;
 }
 
-.admin-bar__fallback {
+:where([data-decide-board]) .admin-bar__fallback {
   align-self: stretch;
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
 }
-.admin-bar__fallback[hidden] {
+:where([data-decide-board]) .admin-bar__fallback[hidden] {
   display: none;
 }
 
-.admin-bar__hint {
+:where([data-decide-board]) .admin-bar__hint {
   font-size: 0.875rem;
   line-height: 1.25rem;
   color: var(--color-text-secondary);
 }
 
-.admin-bar__text {
+:where([data-decide-board]) .admin-bar__text {
   font-size: 0.875rem;
   line-height: 1.25rem;
   color: var(--color-text);
@@ -269,7 +269,7 @@
   font-family: ui-monospace, monospace;
   resize: vertical;
 }
-.decision {
+:where([data-decide-board]) .decision {
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -277,85 +277,85 @@
   padding-right: 4rem;
 }
 @media (max-width: 1440px) {
-  .decision {
+  :where([data-decide-board]) .decision {
     padding-left: 3rem;
     padding-right: 3rem;
   }
 }
 @media (max-width: 1000px) {
-  .decision {
+  :where([data-decide-board]) .decision {
     padding-left: 2rem;
     padding-right: 2rem;
   }
 }
 @media (max-width: 770px) {
-  .decision {
+  :where([data-decide-board]) .decision {
     padding-left: 1.5rem;
     padding-right: 1.5rem;
   }
 }
 @media (max-width: 480px) {
-  .decision {
+  :where([data-decide-board]) .decision {
     padding-left: 1rem;
     padding-right: 1rem;
   }
 }
-.decision {
+:where([data-decide-board]) .decision {
   padding-top: 4rem;
   padding-bottom: 4rem;
 }
 @media (max-width: 1440px) {
-  .decision {
+  :where([data-decide-board]) .decision {
     padding-top: 3rem;
     padding-bottom: 3rem;
   }
 }
 @media (max-width: 1000px) {
-  .decision {
+  :where([data-decide-board]) .decision {
     padding-top: 2rem;
     padding-bottom: 2rem;
   }
 }
 @media (max-width: 770px) {
-  .decision {
+  :where([data-decide-board]) .decision {
     padding-top: 1.5rem;
     padding-bottom: 1.5rem;
   }
 }
 @media (max-width: 480px) {
-  .decision {
+  :where([data-decide-board]) .decision {
     padding-top: 1rem;
     padding-bottom: 1rem;
   }
 }
 
-.decision__code {
+:where([data-decide-board]) .decision__code {
   font-size: 0.875rem;
   line-height: 1.25rem;
   color: var(--color-text-muted);
 }
 
-.decision__changed {
+:where([data-decide-board]) .decision__changed {
   display: none;
 }
 
-.decision[data-changed] .decision__changed {
+:where([data-decide-board]) .decision[data-changed] .decision__changed {
   display: inline;
 }
 
-.decision__title {
+:where([data-decide-board]) .decision__title {
   font-size: 1.25rem;
   line-height: 1.75rem;
   font-weight: 300;
   color: var(--color-text);
 }
 
-.decision__question {
+:where([data-decide-board]) .decision__question {
   margin-top: 0.5rem;
   color: var(--color-text-secondary);
 }
 
-.decision__options {
+:where([data-decide-board]) .decision__options {
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
@@ -365,7 +365,7 @@
   border: 0;
 }
 
-.option {
+:where([data-decide-board]) .option {
   display: flex;
   align-items: flex-start;
   gap: 0.75rem;
@@ -375,24 +375,24 @@
   transition: background-color var(--motion-fast) var(--ease-standard);
   /* Selected: a clear neutral wash (DESIGN.md decisions, 2026-11-23) and full-strength text. */
 }
-.option:hover {
+:where([data-decide-board]) .option:hover {
   background-color: var(--color-surface-hover);
 }
-.option:has(input:checked) {
+:where([data-decide-board]) .option:has(input:checked) {
   background-color: color-mix(in srgb, var(--color-text) 11%, var(--color-surface));
 }
-.option:has(input:focus-visible) {
+:where([data-decide-board]) .option:has(input:focus-visible) {
   outline: var(--focus-ring-width) solid var(--line-focus);
   outline-offset: -2px;
 }
 
-.option__mark {
+:where([data-decide-board]) .option__mark {
   display: grid;
   color: var(--color-text-muted);
 }
 
 /* Selected: a white filled box with a black check, inset so it keeps the outline box's footprint. */
-.option__on {
+:where([data-decide-board]) .option__on {
   display: none;
   place-items: center;
   width: 1rem;
@@ -402,20 +402,20 @@
   color: var(--color-surface);
 }
 
-.option:has(input:checked) .option__off {
+:where([data-decide-board]) .option:has(input:checked) .option__off {
   display: none;
 }
-.option:has(input:checked) .option__on {
+:where([data-decide-board]) .option:has(input:checked) .option__on {
   display: grid;
 }
 
-.option__letter {
+:where([data-decide-board]) .option__letter {
   font-weight: 600;
   color: var(--color-text);
   min-width: 1.25rem;
 }
 
-.option__body {
+:where([data-decide-board]) .option__body {
   display: flex;
   flex: 1;
   flex-direction: column;
@@ -423,21 +423,21 @@
   min-width: 0;
 }
 
-.option__text {
+:where([data-decide-board]) .option__text {
   color: var(--color-text-secondary);
 }
 
-.option:has(input:checked) .option__text {
+:where([data-decide-board]) .option:has(input:checked) .option__text {
   color: var(--color-text);
 }
 
-.option__consequence {
+:where([data-decide-board]) .option__consequence {
   font-size: 0.875rem;
   line-height: 1.25rem;
   color: var(--color-text-muted);
 }
 
-.option__recommended {
+:where([data-decide-board]) .option__recommended {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
@@ -445,7 +445,7 @@
   flex-shrink: 0;
 }
 
-.decision__meta {
+:where([data-decide-board]) .decision__meta {
   font-size: 0.875rem;
   line-height: 1.25rem;
   color: var(--color-text-muted);
@@ -453,16 +453,16 @@
   flex-wrap: wrap;
   gap: 0.25rem 1.5rem;
 }
-.decision__meta > div {
+:where([data-decide-board]) .decision__meta > div {
   display: flex;
   gap: 0.5rem;
 }
-.decision__meta dd {
+:where([data-decide-board]) .decision__meta dd {
   color: var(--color-text-secondary);
   margin: 0;
 }
 
-.decision__link {
+:where([data-decide-board]) .decision__link {
   display: inline-flex;
   align-items: center;
   gap: 0.25rem;
@@ -476,34 +476,34 @@
   animation-timing-function: var(--ease-standard);
 }
 
-.decision__link:hover {
+:where([data-decide-board]) .decision__link:hover {
   color: var(--color-text);
 }
 
-.decision__note,
-.decision__note-toggle {
+:where([data-decide-board]) .decision__note,
+:where([data-decide-board]) .decision__note-toggle {
   min-width: 0;
 }
 
-.decision__note-toggle {
+:where([data-decide-board]) .decision__note-toggle {
   align-self: flex-start;
 }
 
-.option__preview {
+:where([data-decide-board]) .option__preview {
   align-self: flex-start;
   font-size: 0.875rem;
   line-height: 1.25rem;
 }
 
-.decision__status {
+:where([data-decide-board]) .decision__status {
   font-size: 0.875rem;
   line-height: 1.25rem;
   color: var(--color-text-secondary);
 }
-.decision__status:empty {
+:where([data-decide-board]) .decision__status:empty {
   display: none;
 }
-.field {
+:where([data-decide-board]) .field {
   position: relative;
   border-radius: var(--radius-none);
   transition: background-color var(--motion-fast) var(--ease-standard), box-shadow var(--motion-base) var(--ease-standard);
@@ -513,7 +513,7 @@
   height: 100%;
   cursor: text;
 }
-.field::after {
+:where([data-decide-board]) .field::after {
   content: "";
   position: absolute;
   inset: -1px;
@@ -524,29 +524,29 @@
   z-index: var(--z-cell-hover);
   transition: opacity var(--motion-fast) var(--ease-standard), border-color var(--motion-fast) var(--ease-standard);
 }
-.field:hover {
+:where([data-decide-board]) .field:hover {
   background-color: var(--color-surface-card-hover);
   background-image: var(--cell-hover-light, none);
 }
-.field:hover, .field:focus-visible, .field:has(:focus-visible) {
+:where([data-decide-board]) .field:hover, :where([data-decide-board]) .field:focus-visible, :where([data-decide-board]) .field:has(:focus-visible) {
   box-shadow: var(--cell-hover-glow, none);
 }
-.field:focus-visible::after, .field:has(:focus-visible)::after {
+:where([data-decide-board]) .field:focus-visible::after, :where([data-decide-board]) .field:has(:focus-visible)::after {
   opacity: 1;
 }
-.field:focus-visible, .field:has(:focus-visible), .field :focus-visible {
+:where([data-decide-board]) .field:focus-visible, :where([data-decide-board]) .field:has(:focus-visible), :where([data-decide-board]) .field :focus-visible {
   outline: none;
 }
-.field:focus-visible::after, .field:has(:focus-visible)::after {
+:where([data-decide-board]) .field:focus-visible::after, :where([data-decide-board]) .field:has(:focus-visible)::after {
   border-width: var(--focus-ring-width);
   border-color: var(--line-focus);
 }
 
-.field:has(.field__icon) {
+:where([data-decide-board]) .field:has(.field__icon) {
   --field-text-x: calc(var(--field-pad-x) + var(--field-icon) + 0.875rem);
 }
 
-.field__control {
+:where([data-decide-board]) .field__control {
   display: block;
   width: 100%;
   height: 4rem;
@@ -565,7 +565,7 @@
 }
 
 /* Lines that scroll up are clipped under the padding, so they never cover the floated label. */
-.field--multiline .field__control {
+:where([data-decide-board]) .field--multiline .field__control {
   height: auto;
   min-height: 9rem;
   resize: vertical;
@@ -573,7 +573,7 @@
   mask-image: linear-gradient(to bottom, transparent 1.5625rem, black 1.625rem);
 }
 
-.field__label {
+:where([data-decide-board]) .field__label {
   position: absolute;
   left: var(--field-text-x);
   top: 1.25rem;
@@ -586,19 +586,19 @@
 }
 
 /* Floated: 11px (the label size) at the top of the field. */
-.field__control:-webkit-autofill ~ .field__label {
+:where([data-decide-board]) .field__control:-webkit-autofill ~ .field__label {
   transform: translateY(-0.5rem) scale(0.6875);
   letter-spacing: 0.04em;
 }
-.field__control:focus ~ .field__label,
-.field__control:not(:placeholder-shown) ~ .field__label,
-.field__control:autofill ~ .field__label,
-.field__control:-webkit-autofill ~ .field__label {
+:where([data-decide-board]) .field__control:focus ~ .field__label,
+:where([data-decide-board]) .field__control:not(:placeholder-shown) ~ .field__label,
+:where([data-decide-board]) .field__control:autofill ~ .field__label,
+:where([data-decide-board]) .field__control:-webkit-autofill ~ .field__label {
   transform: translateY(-0.5rem) scale(0.6875);
   letter-spacing: 0.04em;
 }
 
-.field .field__icon {
+:where([data-decide-board]) .field .field__icon {
   position: absolute;
   left: var(--field-pad-x);
   top: 1rem;
@@ -608,41 +608,41 @@
 }
 
 /* Neutral focus: the label and the icon get lighter, nothing turns blue. */
-.field__control:focus ~ .field__label,
-.field__control:focus ~ .field__icon {
+:where([data-decide-board]) .field__control:focus ~ .field__label,
+:where([data-decide-board]) .field__control:focus ~ .field__icon {
   color: var(--color-text-secondary);
 }
 
 /* Browser autofill paints a light fill and its own text colour; hold both back. */
-.field__control:-webkit-autofill {
+:where([data-decide-board]) .field__control:-webkit-autofill {
   -webkit-text-fill-color: var(--color-text);
   caret-color: var(--color-text);
   -webkit-transition: background-color 600000s 0s;
   transition: background-color 600000s 0s;
 }
-.field__control:autofill,
-.field__control:-webkit-autofill {
+:where([data-decide-board]) .field__control:autofill,
+:where([data-decide-board]) .field__control:-webkit-autofill {
   -webkit-text-fill-color: var(--color-text);
   caret-color: var(--color-text);
   -webkit-transition: background-color 600000s 0s;
   transition: background-color 600000s 0s;
 }
 
-.field__error {
+:where([data-decide-board]) .field__error {
   padding: 0 var(--field-pad-x) 0.75rem var(--field-text-x);
   font-size: var(--text-label);
   color: var(--color-danger);
 }
 
-.field--error .field__label {
+:where([data-decide-board]) .field--error .field__label {
   color: var(--color-danger);
 }
 
-.field--disabled {
+:where([data-decide-board]) .field--disabled {
   pointer-events: none;
   opacity: 0.5;
 }
-.decide-board .line-grid {
+:where([data-decide-board]) .line-grid {
   --cols-wide: 3;
   --cols-medium: 2;
   --cols-narrow: 1;
@@ -654,21 +654,21 @@
   background-color: var(--color-surface);
 }
 @media (max-width: 1000px) {
-  .decide-board .line-grid {
+  :where([data-decide-board]) .line-grid {
     --cols: var(--cols-medium);
   }
 }
 @media (max-width: 770px) {
-  .decide-board .line-grid {
+  :where([data-decide-board]) .line-grid {
     --cols: var(--cols-narrow);
   }
 }
-.decide-board .line-grid > * {
+:where([data-decide-board]) .line-grid > * {
   border-left: 1px solid var(--color-line);
   border-top: 1px solid var(--color-line);
   min-width: 0;
 }
-.decide-board .line-grid::after {
+:where([data-decide-board]) .line-grid::after {
   content: "";
   grid-column: auto/-1;
   margin-bottom: -1px;
@@ -678,20 +678,20 @@
 }
 
 @media (min-width: 1001px) {
-  .decide-board .line-grid--fill-last > :last-of-type:nth-of-type(3n + 1) {
+  :where([data-decide-board]) .line-grid--fill-last > :last-of-type:nth-of-type(3n + 1) {
     grid-column: span 3;
   }
-  .decide-board .line-grid--fill-last > :last-of-type:nth-of-type(3n + 2) {
+  :where([data-decide-board]) .line-grid--fill-last > :last-of-type:nth-of-type(3n + 2) {
     grid-column: span 2;
   }
 }
 @media (min-width: 771px) and (max-width: 1000px) {
-  .decide-board .line-grid--fill-last > :last-of-type:nth-of-type(2n + 1) {
+  :where([data-decide-board]) .line-grid--fill-last > :last-of-type:nth-of-type(2n + 1) {
     grid-column: span 2;
   }
 }
 
-.decide-board .content-grid__text {
+:where([data-decide-board]) .content-grid__text {
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -699,22 +699,22 @@
   padding: var(--cell-padding);
 }
 @media (max-width: 1440px) {
-  .decide-board .content-grid__text {
+  :where([data-decide-board]) .content-grid__text {
     --cell-padding: 3rem;
   }
 }
 @media (max-width: 1000px) {
-  .decide-board .content-grid__text {
+  :where([data-decide-board]) .content-grid__text {
     --cell-padding: 2rem;
   }
 }
 @media (max-width: 770px) {
-  .decide-board .content-grid__text {
+  :where([data-decide-board]) .content-grid__text {
     --cell-padding: 1.5rem;
   }
 }
 @media (max-width: 480px) {
-  .decide-board .content-grid__text {
+  :where([data-decide-board]) .content-grid__text {
     --cell-padding: 1rem;
   }
 }
