@@ -27,7 +27,14 @@ test('production CSS holds no third-party font URL', () => {
 for (const weight of [300, 400, 600]) {
   test(`Open Sans Matched is within 3% of Segoe UI width at weight ${weight}`, async ({ page }) => {
     await page.goto('/about')
-    const hasSegoe = await page.evaluate(() => document.fonts.check("16px 'Segoe UI'"))
+    const hasSegoe = await page.evaluate(async () => {
+      try {
+        await new FontFace('verify-segoe', 'local("Segoe UI")').load()
+        return true
+      } catch {
+        return false
+      }
+    })
     test.skip(!hasSegoe, 'Segoe UI is not installed on this machine, so there is nothing to compare')
 
     const widthWith = (family: string) =>
