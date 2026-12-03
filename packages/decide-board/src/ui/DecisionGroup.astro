@@ -21,14 +21,15 @@ export interface Props {
 }
 
 const { name, items, answers, answered, Section, SectionHeader, Button, SiteIcon, localizeLink } = Astro.props
+const countLabel = `${items.length} do podjęcia, z odpowiedzią: `
 ---
 
 <Section>
   <SectionHeader
     headline={name}
-    subhead={`${items.length} do podjęcia, z odpowiedzią: ${answered}`}
+    subhead={countLabel + answered}
   />
-  <div class="line-grid" style="--cols-wide: 1; --cols-medium: 1; --cols-narrow: 1">
+  <div data-group-count-label={countLabel} class="line-grid" style="--cols-wide: 1; --cols-medium: 1; --cols-narrow: 1">
     {
       items.map((item) => <DecisionCard item={item} saved={answers.get(item.id)} {Button} {SiteIcon} {localizeLink} />)
     }

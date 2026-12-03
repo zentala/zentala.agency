@@ -27,6 +27,36 @@ const entries = (): Entry[] =>
 const isChanged = ({ card, choice, note }: Entry) =>
   (choice ?? '') !== (card.dataset.savedChoice ?? '') || note !== (card.dataset.savedNote ?? '')
 
+const answeredIds = new Set(
+  [...root.querySelectorAll<HTMLElement>('[data-initially-answered]')].map((card) => card.dataset.decisionId),
+)
+
+const groups = [...root.querySelectorAll<HTMLElement>('[data-group-count-label]')].map((grid) => {
+  const ids = [...grid.querySelectorAll<HTMLElement>('[data-decision-id]')].map((card) => card.dataset.decisionId)
+  const count = () => ids.filter((id) => answeredIds.has(id)).length
+  const label = grid.dataset.groupCountLabel ?? ''
+  const initialText = label + count()
+  // Hosts accept a plain subhead string and own its markup. Bind its rendered text once.
+  const header = grid.previousElementSibling
+  const nodes = header && document.createTreeWalker(header, NodeFilter.SHOW_TEXT)
+  let subhead: Node | undefined
+  for (let node = nodes?.nextNode(); node; node = nodes?.nextNode()) {
+    if (node.textContent?.trim() === initialText) subhead = node
+  }
+  return { count, label, subhead }
+})
+
+function refreshCounts() {
+  let total = 0
+  for (const { count, label, subhead } of groups) {
+    const answered = count()
+    total += answered
+    if (subhead) subhead.textContent = label + answered
+  }
+  const counter = root.querySelector('[data-answered-total]')
+  if (counter) counter.textContent = String(total)
+}
+
 const clock = () => new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })
 
 async function save() {
@@ -42,12 +72,14 @@ async function save() {
     const result = (await response.json()) as { ok: boolean; saved?: number; error?: string }
     if (!response.ok || !result.ok) return say(`Nie zapisano: ${result.error ?? response.status}`)
     const time = clock()
-    for (const { card, choice, note } of changed) {
+    for (const { id, card, choice, note } of changed) {
+      answeredIds.add(id)
       card.dataset.savedChoice = choice ?? ''
       card.dataset.savedNote = note
       const mark = card.querySelector('[data-status]')
       if (mark) mark.textContent = `wysłano: ${choice ?? NOTE_ONLY_LABEL}, ${time}`
     }
+    refreshCounts()
     say(`Zapisano ${result.saved}: ${changed.map(({ id, choice }) => `${id} ${choice ?? NOTE_ONLY_LABEL}`).join(', ')}`)
   } catch {
     say('Nie zapisano: serwer deweloperski nie odpowiada.')

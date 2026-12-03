@@ -65,3 +65,51 @@ it('uses only the board fallback when clipboard access fails', async () => {
   Reflect.deleteProperty(navigator, 'clipboard')
   Reflect.deleteProperty(document, 'execCommand')
 })
+
+it('counts saved asked IDs once across retries, edits and deferred answers', async () => {
+  const label = '2 do podjęcia, z odpowiedzią: '
+  document.body.innerHTML = `
+    <div data-decide-board>
+      <p data-answered-total>1</p>
+      <header><h2>New answers</h2><p id="first">${label}0</p></header>
+      <div data-group-count-label="${label}">
+        <div data-decision-id="A"><textarea>note only</textarea></div>
+        <div data-decision-id="B"><input type="radio" checked value="B"></div>
+      </div>
+      <header><p id="second">${label}1</p></header>
+      <div data-group-count-label="${label}">
+        <div data-decision-id="C" data-initially-answered><textarea></textarea></div>
+        <div data-decision-id="D"><textarea></textarea></div>
+      </div>
+      <details><div data-decision-id="E"><textarea>deferred</textarea></div></details>
+      <span data-board-status></span><button data-action="save">Save</button>
+    </div>`
+  const success = (saved: number) => ({ ok: true, json: async () => ({ ok: true, saved }) })
+  const fetchMock = vi.fn()
+    .mockResolvedValueOnce({ ok: false, json: async () => ({ ok: false, error: 'failed' }) })
+    .mockResolvedValueOnce(success(3))
+    .mockResolvedValueOnce(success(2))
+  vi.stubGlobal('fetch', fetchMock)
+  vi.resetModules()
+  await import('../../../packages/decide-board/src/client/actions')
+
+  const counts = () => ['[data-answered-total]', '#first', '#second'].map(
+    (selector) => document.querySelector(selector)?.textContent,
+  )
+  const save = () => document.querySelector<HTMLButtonElement>('[data-action="save"]')!.click()
+  const status = document.querySelector('[data-board-status]')!
+  window.dispatchEvent(new Event('pageshow'))
+  expect(counts()).toEqual(['1', label + '0', label + '1'])
+  save()
+  await vi.waitFor(() => expect(status.textContent).toContain('Nie zapisano'))
+  expect(counts()).toEqual(['1', label + '0', label + '1'])
+
+  save()
+  await vi.waitFor(() => expect(status.textContent).toContain('Zapisano 3'))
+  expect(counts()).toEqual(['3', label + '2', label + '1'])
+  document.querySelector<HTMLTextAreaElement>('[data-decision-id="A"] textarea')!.value = 'edited'
+  document.querySelector<HTMLTextAreaElement>('[data-decision-id="C"] textarea')!.value = 'legacy edit'
+  save()
+  await vi.waitFor(() => expect(status.textContent).toContain('Zapisano 2'))
+  expect(counts()).toEqual(['3', label + '2', label + '1'])
+})
