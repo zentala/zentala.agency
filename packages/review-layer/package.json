@@ -1,0 +1,9 @@
+{
+  "name": "@internal/review-layer",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": { "types": "./src/index.d.ts", "import": "./src/index.mjs" } },
+  "bin": { "review": "./bin/review.mjs" },
+  "engines": { "node": ">=22.13" }
+}
