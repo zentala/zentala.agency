@@ -194,3 +194,34 @@ test('invalid new thread creates no store and git ignores only coordination file
   assert.equal(spawnSync('git', ['check-ignore', '--no-index', path.join(dir, '.lock.sqlite')]).status, 0)
   assert.equal(spawnSync('git', ['check-ignore', '--no-index', path.join(dir, json)]).status, 1)
 })
+
+test('malformed thread shapes identify the file', async t => {
+  const { root, config, doc, anchor } = await fixture(t)
+  const thread = await createThread(config, doc, { anchor, by: 'owner', body: 'Q' })
+  const file = path.join(root, 'src/content/.review/one/blog/a.md', `${thread.id}.json`)
+  const valid = JSON.parse(await readFile(file, 'utf8'))
+  for (const bad of [null, 1, [], {}, { ...valid, anchor: null }, { ...valid, messages: [null] }, { ...valid, rev: '1' }]) {
+    await writeFile(file, JSON.stringify(bad))
+    await assert.rejects(list(config, doc), new RegExp(thread.id))
+  }
+})
+
+test('portable device names and canonical collection aliases are rejected', async t => {
+  const { root, config, doc } = await fixture(t)
+  for (const file of ['COM¹.txt', 'lPt².md', 'COM³', 'NUL .txt', 'abc~1.md', 'part./a.md']) {
+    await assert.rejects(list(config, { ...doc, file }), /Invalid/)
+  }
+  await assert.rejects(list({ ...config, collections: { ...config.collections, alias: 'src/content/.REVIEW' } }, doc), /overlaps/)
+  await mkdir(path.join(root, 'src/content/.review'), { recursive: true })
+  await symlink('.review', path.join(root, 'src/content/alias'))
+  await assert.rejects(list({ ...config, collections: { ...config.collections, alias: 'src/content/alias' } }, doc), /overlaps/)
+})
+
+test('negated coordination ignore rules fail closed before creating lock files', async t => {
+  const { root, config, doc, anchor } = await fixture(t)
+  const dir = path.join(root, 'src/content/.review/one/blog/a.md')
+  await mkdir(dir, { recursive: true })
+  await writeFile(path.join(dir, '.gitignore'), '.lock.sqlite*\n.*.json.*.tmp\n.gitignore.*.tmp\n!.lock.sqlite\n')
+  await assert.rejects(createThread(config, doc, { anchor, by: 'owner', body: 'Q' }), /only coordination rules/)
+  assert.deepEqual(await readdir(dir), ['.gitignore'])
+})

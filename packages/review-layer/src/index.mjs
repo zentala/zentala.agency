@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from 'node:crypto'
-import { closeSync, constants, fstatSync, linkSync, lstatSync, openSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs'
+import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync, readdirSync, unlinkSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 import { context, directory } from './paths.mjs'
 import { atomicWrite, locked } from './lock.mjs'
@@ -45,16 +45,14 @@ function readRegular(file) {
 
 function ensureIgnore(dir) {
   const file = path.join(dir, '.gitignore')
-  const temporary = path.join(dir, `.gitignore.${randomUUID()}.tmp`)
   const expected = '.lock.sqlite*\n.*.json.*.tmp\n.gitignore.*.tmp\n'
-  try {
-    writeFileSync(temporary, expected, { flag: 'wx', mode: 0o600 })
-    try { linkSync(temporary, file) } catch (error) { if (error.code !== 'EEXIST') throw error }
-  } finally {
-    try { unlinkSync(temporary) } catch (error) { if (error.code !== 'ENOENT') throw error }
+  try { writeFileSync(file, expected, { flag: 'wx', mode: 0o600 }) }
+  catch (error) { if (error.code !== 'EEXIST') throw error }
+  for (let attempt = 0; attempt < 20; attempt++) {
+    if (readRegular(file) === expected) return
+    Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5)
   }
-  const contents = readRegular(file).split(/\r?\n/)
-  if (!contents.includes('.lock.sqlite*') || !contents.includes('.*.json.*.tmp') || !contents.includes('.gitignore.*.tmp')) throw new Error('Review store .gitignore lacks coordination rules')
+  throw new Error('Review store .gitignore must contain only coordination rules')
 }
 
 
@@ -78,8 +76,19 @@ function load(ctx, diagnostics = []) {
     if (!text.length) { diagnostics.push({ file: name, code: 'empty-thread' }); continue }
     let value
     try { value = JSON.parse(text) } catch { throw new Error(`Malformed thread JSON: ${name}`) }
-    const doc = value?.doc
-    if (value.formatVersion !== 1 || doc?.project !== ctx.identity.project || doc?.collection !== ctx.identity.collection || doc?.file !== ctx.identity.file || `${value.id}.json` !== name || !Array.isArray(value.messages)) throw new Error(`Invalid thread file: ${name}`)
+    const object = item => item !== null && typeof item === 'object' && !Array.isArray(item)
+    const nonempty = item => typeof item === 'string' && item.trim().length > 0
+    const pair = item => Array.isArray(item) && item.length === 2 && item.every(Number.isSafeInteger) && item[0] >= 0 && item[0] < item[1]
+    const doc = object(value) && value.doc
+    const anchor = object(value) && value.anchor
+    const block = object(anchor) && anchor.block
+    const quote = object(anchor) && anchor.quote
+    const valid = object(value) && value.formatVersion === 1 && object(doc) && doc.project === ctx.identity.project && doc.collection === ctx.identity.collection && doc.file === ctx.identity.file && typeof value.id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(value.id) && `${value.id}.json` === name && value.kind === 'comment' && ['open', 'done', 'declined', 'outdated', 'removed'].includes(value.status) && Number.isSafeInteger(value.rev) && value.rev > 0 && nonempty(value.createdBy) && nonempty(value.createdAt) && nonempty(value.updatedAt) && object(anchor) && nonempty(anchor.revision) && object(block) && pair(block.range) && ['paragraph', 'block', 'component'].includes(block.kind) && typeof block.text === 'string' && object(quote) && nonempty(quote.exact) && Number.isSafeInteger(quote.offset) && quote.offset >= 0 && Array.isArray(value.messages) && value.messages.length > 0 && value.messages.every(message => object(message) && nonempty(message.id) && nonempty(message.by) && nonempty(message.body) && nonempty(message.at))
+    if (!valid) throw new Error(`Invalid thread file: ${name}`)
+    const contained = (inner, outer) => pair(inner) && inner[0] >= outer[0] && inner[1] <= outer[1]
+    const raw = anchor.raw
+    const invocation = block.invocation
+    if (!/^[0-9a-f]{64}$/.test(anchor.revision) || quote.offset + quote.exact.length > block.text.length || block.text.slice(quote.offset, quote.offset + quote.exact.length) !== quote.exact || (raw !== undefined && (!object(raw) || !contained(raw.range, block.range) || typeof raw.text !== 'string')) || (block.kind === 'component' && (!object(invocation) || !pair(invocation.range) || invocation.range[0] !== block.range[0] || invocation.range[1] !== block.range[1])) || (value.resolution !== undefined && (!object(value.resolution) || !nonempty(value.resolution.by) || !nonempty(value.resolution.note) || !nonempty(value.resolution.at) || !['open', 'done', 'declined', 'outdated', 'removed'].includes(value.resolution.status)))) throw new Error(`Invalid thread file: ${name}`)
     threads.push(value)
   }
   return threads

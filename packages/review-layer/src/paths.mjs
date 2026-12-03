@@ -1,13 +1,37 @@
 import { lstat, mkdir, realpath } from 'node:fs/promises'
 import path from 'node:path'
 
+async function canonicalPotential(target) {
+  const suffix = []
+  let current = target
+  for (;;) {
+    try { return { path: path.join(await realpath(current), ...suffix), complete: suffix.length === 0 } }
+    catch (error) {
+      if (error.code !== 'ENOENT') throw error
+      const parent = path.dirname(current)
+      if (parent === current) throw error
+      suffix.unshift(path.basename(current))
+      current = parent
+    }
+  }
+}
+
+function overlaps(first, second) {
+  const conservative = !first.complete || !second.complete
+  const normalize = value => conservative ? value.normalize('NFC').toLowerCase() : value
+  const a = path.relative(normalize(first.path), normalize(second.path))
+  const b = path.relative(normalize(second.path), normalize(first.path))
+  const within = value => value === '' || (value !== '..' && !value.startsWith(`..${path.sep}`) && !path.isAbsolute(value))
+  return within(a) || within(b)
+}
+
 function inside(root, target) {
   const relative = path.relative(root, target)
   return relative !== '' && !relative.startsWith(`..${path.sep}`) && relative !== '..' && !path.isAbsolute(relative)
 }
 
 export function relativePath(value) {
-  if (typeof value !== 'string' || !value || value.includes('\\') || path.posix.isAbsolute(value) || value.split('/').some(part => !part || part === '.' || part === '..' || /[<>:"|?*\x00-\x1f]/.test(part) || /[. ]$/.test(part) || /^(con|prn|aux|nul|com[1-9]|lpt[1-9])(\.|$)/i.test(part))) throw new Error('Invalid relative path')
+  if (typeof value !== 'string' || !value || value.includes('\\') || path.posix.isAbsolute(value) || value.split('/').some(part => !part || part === '.' || part === '..' || /[<>:"|?*\x00-\x1f]/.test(part) || /[. ]$/.test(part) || /^(con|prn|aux|nul|conin\$|conout\$|clock\$|com[1-9¹²³]|lpt[1-9¹²³])(?:[ .]|$)/i.test(part) || /~[0-9]/.test(part))) throw new Error('Invalid relative path')
   return value
 }
 
@@ -25,6 +49,7 @@ export async function directory(root, relative, create = false) {
 
 export async function context(config, doc, create = false, allowMissing = false) {
   if (!config || typeof config.project !== 'string' || !/^[a-zA-Z0-9_-]+$/.test(config.project)) throw new Error('Invalid project')
+  relativePath(config.project)
   const root = await realpath(config.root)
   const collection = relativePath(doc.collection)
   if (collection.includes('/') || !Object.hasOwn(config.collections, collection)) throw new Error('Unknown collection')
@@ -54,9 +79,10 @@ export async function context(config, doc, create = false, allowMissing = false)
   sourceReal = source
   const storePath = relativePath(config.store ?? 'src/content/.review')
   if (storePath !== 'src/content/.review' && !storePath.startsWith('src/content/.review/')) throw new Error('Invalid store location')
+  const canonicalStore = await canonicalPotential(path.join(root, storePath))
   for (const value of Object.values(config.collections)) {
-    const collectionRoot = relativePath(value)
-    if (collectionRoot === storePath || collectionRoot.startsWith(`${storePath}/`) || storePath.startsWith(`${collectionRoot}/`)) throw new Error('Store overlaps collection')
+    const collectionRoot = await canonicalPotential(path.join(root, relativePath(value)))
+    if (overlaps(collectionRoot, canonicalStore)) throw new Error('Store overlaps collection')
   }
   const store = create ? await directory(root, storePath, true) : await directory(root, storePath).catch(error => { if (error.code === 'ENOENT') return null; throw error })
   return { root, source: sourceReal, store, identity: { project: config.project, collection, file } }
