@@ -7,7 +7,7 @@ export function decideBoardIntegration(planDir: string | (() => string)): AstroI
     hooks: {
       'astro:server:setup': ({ server }) => {
         server.middlewares.use(ANSWERS_ROUTE, (req, res) => {
-          void handleAnswersRequest(req, res, typeof planDir === 'string' ? planDir : planDir())
+          void handleAnswersRequest(req, res, planDir)
         })
       },
     },

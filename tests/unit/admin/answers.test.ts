@@ -223,3 +223,39 @@ describe('POST handler from a non-loopback socket', () => {
     expect(readAnswers(plan)).toMatchObject([{ id: 'T-1', choice: 'A' }])
   })
 })
+
+describe('lazy plan resolution', () => {
+  it('rejects invalid HTTP requests before resolving and resolves once for valid JSON', async () => {
+    const plan = freshPlan()
+    let calls = 0
+    let shouldThrow = true
+    const resolvePlan = () => {
+      calls++
+      if (shouldThrow) throw new Error('resolver must not run for rejected requests')
+      return plan
+    }
+    const send = async (method: string, contentType: string, body: string) => {
+      const stream = new PassThrough()
+      const req = Object.assign(stream, { method, headers: { 'content-type': contentType } }) as unknown as IncomingMessage
+      let status = 0
+      let text = ''
+      const res = {
+        setHeader() {},
+        end(chunk: string) { text = chunk },
+        set statusCode(value: number) { status = value },
+      } as unknown as ServerResponse
+      const result = handleAnswersRequest(req, res, resolvePlan)
+      stream.end(body)
+      await result
+      return { status, body: JSON.parse(text) }
+    }
+    expect(await send('GET', 'application/json', '')).toEqual({ status: 405, body: { ok: false, error: 'POST only' } })
+    expect(await send('POST', 'text/plain', '')).toEqual({ status: 415, body: { ok: false, error: 'Content-Type must be application/json' } })
+    expect(await send('POST', 'application/json', 'x'.repeat(MAX_BODY_BYTES + 1))).toEqual({ status: 413, body: { ok: false, error: 'body over 64 KB' } })
+    expect(await send('POST', 'application/json', '{')).toEqual({ status: 400, body: { ok: false, error: 'invalid JSON' } })
+    expect(calls).toBe(0)
+    shouldThrow = false
+    expect(await send('POST', 'application/json', '{"answers":[]}')).toEqual({ status: 200, body: { ok: true, saved: 0 } })
+    expect(calls).toBe(1)
+  })
+})

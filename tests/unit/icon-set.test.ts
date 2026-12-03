@@ -52,7 +52,7 @@ function listSources(dir: string): string[] {
   })
 }
 
-const sources = listSources(SRC)
+const sources = [...listSources(SRC), ...listSources(join(process.cwd(), 'packages/decide-board/src/ui'))]
   .map((file) => ({
     path: relative(SRC, file).split(sep).join('/'),
     text: readFileSync(file, 'utf8'),

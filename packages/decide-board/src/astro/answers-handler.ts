@@ -45,7 +45,7 @@ function readBody(req: IncomingMessage): Promise<string | null> {
 export async function handleAnswersRequest(
   req: IncomingMessage,
   res: ServerResponse,
-  planDir: string,
+  planDir: string | (() => string),
 ): Promise<void> {
   if (req.method !== 'POST') return send(res, 405, { ok: false, error: 'POST only' })
   if (!header(req, 'content-type')?.toLowerCase().startsWith('application/json')) {
@@ -59,7 +59,7 @@ export async function handleAnswersRequest(
   } catch {
     return send(res, 400, { ok: false, error: 'invalid JSON' })
   }
-  const reader = createDecisionReader(planDir)
+  const reader = createDecisionReader(typeof planDir === 'string' ? planDir : planDir())
   const validation = validateAnswers(body, reader.readDecisions().items)
   if (!validation.ok) return send(res, 400, { ok: false, error: validation.error })
   send(res, 200, { ok: true, saved: reader.appendAnswers(validation.answers) })

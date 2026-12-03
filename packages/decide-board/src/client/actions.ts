@@ -1,0 +1,154 @@
+import { formatAnswerLine, NOTE_ONLY_LABEL } from '../core/answer-text'
+
+const ENDPOINT = document.querySelector<HTMLElement>('[data-board-endpoint]')?.dataset.boardEndpoint ?? '/__admin/answers'
+
+interface Entry {
+  card: HTMLElement
+  id: string
+  choice: string | null
+  note: string
+}
+
+const status = document.querySelector<HTMLElement>('[data-board-status]')
+const say = (text: string) => {
+  if (status) status.textContent = text
+}
+
+const entries = (): Entry[] =>
+  [...document.querySelectorAll<HTMLElement>('[data-decision-id]')].flatMap((card) => {
+    const id = card.dataset.decisionId ?? ''
+    const choice = card.querySelector<HTMLInputElement>('input[type="radio"]:checked')?.value
+    const note = document.querySelector<HTMLTextAreaElement>(`textarea[name="note-${id}"]`)?.value ?? ''
+    const trimmed = note.trim()
+    return choice || trimmed ? [{ card, id, choice: choice ?? null, note: trimmed }] : []
+  })
+
+const isChanged = ({ card, choice, note }: Entry) =>
+  (choice ?? '') !== (card.dataset.savedChoice ?? '') || note !== (card.dataset.savedNote ?? '')
+
+const clock = () => new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })
+
+async function save() {
+  const changed = entries().filter(isChanged)
+  if (changed.length === 0) return say('Nic nowego do zapisania: wybierz opcję albo wpisz notatkę.')
+  say('Zapisuję…')
+  try {
+    const response = await fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ answers: changed.map(({ id, choice, note }) => ({ id, choice, note })) }),
+    })
+    const result = (await response.json()) as { ok: boolean; saved?: number; error?: string }
+    if (!response.ok || !result.ok) return say(`Nie zapisano: ${result.error ?? response.status}`)
+    const time = clock()
+    for (const { card, choice, note } of changed) {
+      card.dataset.savedChoice = choice ?? ''
+      card.dataset.savedNote = note
+      const mark = card.querySelector('[data-status]')
+      if (mark) mark.textContent = `wysłano: ${choice ?? NOTE_ONLY_LABEL}, ${time}`
+    }
+    say(`Zapisano ${result.saved}: ${changed.map(({ id, choice }) => `${id} ${choice ?? NOTE_ONLY_LABEL}`).join(', ')}`)
+  } catch {
+    say('Nie zapisano: serwer deweloperski nie odpowiada.')
+  }
+}
+
+const fallback = document.querySelector<HTMLElement>('[data-copy-fallback]')
+const fallbackText = document.querySelector<HTMLTextAreaElement>('[data-copy-text]')
+
+/**
+ * execCommand copy from an off-screen textarea: works on plain http, where navigator.clipboard
+ * is undefined. True only when the command returned true and a copy event actually fired.
+ */
+function copyWithSelection(text: string): boolean {
+  const area = document.createElement('textarea')
+  area.value = text
+  area.setAttribute('readonly', '')
+  area.style.cssText = 'position:fixed;top:0;left:-9999px;opacity:0'
+  document.body.append(area)
+  area.focus()
+  area.setSelectionRange(0, text.length)
+  let copyEventFired = false
+  const onCopy = () => {
+    copyEventFired = true
+  }
+  document.addEventListener('copy', onCopy, { once: true })
+  try {
+    return document.execCommand('copy') && copyEventFired
+  } catch {
+    return false
+  } finally {
+    document.removeEventListener('copy', onCopy)
+    area.remove()
+  }
+}
+
+/** Last resort: the text in a visible read-only field, pre-selected for Ctrl+C. */
+function showManually(text: string) {
+  if (!fallback || !fallbackText) return say('Nie udało się skopiować. Odpowiedzi:\n' + text)
+  fallbackText.value = text
+  fallbackText.rows = Math.min(text.split('\n').length + 1, 10)
+  fallback.hidden = false
+  fallbackText.focus()
+  fallbackText.select()
+}
+
+async function copy() {
+  const all = entries()
+  if (all.length === 0) return say('Nic do skopiowania: wybierz opcję albo wpisz notatkę.')
+  const text = all.map(({ id, choice, note }) => formatAnswerLine(id, choice, note)).join('\n')
+  if (fallback) fallback.hidden = true
+  let copied = false
+  if (window.isSecureContext && navigator.clipboard) {
+    try {
+      await navigator.clipboard.writeText(text)
+      copied = true
+    } catch {
+      copied = false
+    }
+  }
+  if (!copied) copied = copyWithSelection(text)
+  if (copied) return say(`Skopiowano ${all.length} odpowiedzi.`)
+  say('Schowek niedostępny: skopiuj tekst ręcznie.')
+  showManually(text)
+}
+
+/** Marks cards whose choice or note differs from the saved state ("zmieniona"). */
+function markChanged() {
+  const changed = new Set(entries().filter(isChanged).map(({ id }) => id))
+  document.querySelectorAll<HTMLElement>('[data-decision-id]').forEach((card) => {
+    card.toggleAttribute('data-changed', changed.has(card.dataset.decisionId ?? ''))
+  })
+}
+
+const noteField = (card: HTMLElement) => card.querySelector<HTMLTextAreaElement>('textarea')
+
+function openNote(card: HTMLElement, focus: boolean) {
+  const note = card.querySelector<HTMLElement>('[data-note]')
+  const toggle = card.querySelector<HTMLElement>('[data-note-toggle]')
+  if (note) note.hidden = false
+  if (toggle) toggle.hidden = true
+  if (focus) noteField(card)?.focus()
+}
+
+/** A note with content is always visible: a draft the browser restored after a reload counts. */
+function openFilledNotes() {
+  document.querySelectorAll<HTMLElement>('[data-decision-id]').forEach((card) => {
+    if (noteField(card)?.value.trim()) openNote(card, false)
+  })
+  markChanged()
+}
+
+document.querySelectorAll<HTMLElement>('[data-note-toggle]').forEach((toggle) => {
+  toggle.addEventListener('click', () => {
+    const card = toggle.closest<HTMLElement>('[data-decision-id]')
+    if (card) openNote(card, true)
+  })
+})
+openFilledNotes()
+window.addEventListener('pageshow', openFilledNotes)
+
+document.addEventListener('input', markChanged)
+document.addEventListener('change', markChanged)
+document.querySelector('[data-action="save"]')?.addEventListener('click', () => void save().then(markChanged))
+document.querySelector('[data-action="copy"]')?.addEventListener('click', () => void copy())

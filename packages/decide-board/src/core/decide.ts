@@ -4,7 +4,7 @@
  * `- [ ] YYYY-MM-DD · CODE: title — question · options: A (recommended) text → consequence / B text · blocks: … · from: … · link: …`
  * Two further forms:
  * - Preview link: an option may end with `[podgląd: <url>]`, e.g.
- *   `A kształt T → skutek [podgląd: http://agency.internal/mockups/x#a]`. The marker is removed
+ *   `A kształt T → skutek [podgląd: https://example.com/mockups/x#a]`. The marker is removed
  *   from text and consequence and returned as `preview`; an empty URL (`[podgląd: ]`) is dropped
  *   without an error. Options are split on " / ", so a URL must contain no spaces.
  * - Question item: a line without an `options:` segment is an open question (`kind: 'question'`,

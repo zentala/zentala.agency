@@ -9,20 +9,20 @@
  * also opens it for a restored draft. The script reads `data-decision-id`, `data-saved-*`, the
  * `data-note` / `data-note-toggle` parts and the inputs.
  */
-import Button from '@/components/Button.astro'
-import ThemedTextarea from '@/components/ThemedTextarea.astro'
-import SiteIcon from '@/components/primitives/SiteIcon.astro'
-import { NOTE_ONLY_LABEL } from '@/lib/admin/answer-text'
-import type { SavedAnswer } from '@/lib/admin/answers'
-import type { DecideItem } from '@/lib/admin/decide'
-import { localizeLink } from '@/lib/admin/local-link'
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js'
+import { NOTE_ONLY_LABEL } from '../core/answer-text'
+import type { SavedAnswer } from '../core/answers'
+import type { DecideItem } from '../core/decide'
 
 export interface Props {
   item: DecideItem
   saved?: SavedAnswer
+  Button: AstroComponentFactory
+  SiteIcon: AstroComponentFactory
+  localizeLink: (url: string | undefined) => string | undefined
 }
 
-const { item, saved } = Astro.props
+const { item, saved, Button, SiteIcon, localizeLink } = Astro.props
 const name = `choice-${item.id}`
 const link = localizeLink(item.link)
 const isQuestion = item.kind === 'question'
@@ -100,13 +100,11 @@ const savedAt = saved
   }
 
   <div class="decision__note" data-note hidden={!noteOpen}>
-    <ThemedTextarea
-      id={`note-${item.id}`}
-      placeholder={isQuestion
-        ? `Twoja odpowiedź na ${item.id} własnymi słowami`
-        : `Notatka do ${item.id} (opcjonalnie)`}
-      icon="comments"
-    />
+    <div class="field field--multiline">
+      <textarea id={`note-${item.id}`} name={`note-${item.id}`} rows="5" maxlength="2000" placeholder=" " class="field__control">{saved?.note ?? ''}</textarea>
+      <label for={`note-${item.id}`} class="field__label">{isQuestion ? `Twoja odpowiedź na ${item.id} własnymi słowami` : `Notatka do ${item.id} (opcjonalnie)`}</label>
+      <SiteIcon name="comments" size={32} class="field__icon" />
+    </div>
   </div>
   <div class="decision__note-toggle" data-note-toggle hidden={noteOpen}>
     <Button
@@ -154,168 +152,3 @@ const savedAt = saved
     {saved ? `odpowiedź: ${saved.choice ?? NOTE_ONLY_LABEL}, ${savedAt}` : ''}
   </p>
 </div>
-
-<style lang="scss">
-  @use '../../styles/variables' as *;
-
-  .decision {
-    @include px-responsive('md');
-    @include py-responsive('md');
-    display: flex;
-    flex-direction: column;
-    gap: 1rem;
-  }
-
-  .decision__code {
-    @apply text-sm text-fg-muted;
-  }
-
-  .decision__changed {
-    display: none;
-  }
-
-  .decision[data-changed] .decision__changed {
-    display: inline;
-  }
-
-  .decision__title {
-    @apply text-xl font-light text-fg;
-  }
-
-  .decision__question {
-    @apply mt-2 text-fg-secondary;
-  }
-
-  .decision__options {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-
-  .option {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.75rem;
-    padding: 0.75rem 1rem;
-    background-color: var(--color-surface-raised);
-    cursor: pointer;
-    transition: background-color var(--motion-fast) var(--ease-standard);
-
-    &:hover {
-      background-color: var(--color-surface-hover);
-    }
-
-    /* Selected: a clear neutral wash (DESIGN.md decisions, 2026-11-23) and full-strength text. */
-    &:has(input:checked) {
-      background-color: color-mix(in srgb, var(--color-text) 11%, var(--color-surface));
-    }
-
-    &:has(input:focus-visible) {
-      outline: var(--focus-ring-width) solid var(--line-focus);
-      outline-offset: -2px;
-    }
-  }
-
-  .option__mark {
-    display: grid;
-    color: var(--color-text-muted);
-  }
-
-  /* Selected: a white filled box with a black check, inset so it keeps the outline box's footprint. */
-  .option__on {
-    display: none;
-    place-items: center;
-    width: 1rem;
-    height: 1rem;
-    margin: 0.125rem;
-    background-color: var(--color-text);
-    color: var(--color-surface);
-  }
-
-  .option:has(input:checked) {
-    .option__off {
-      display: none;
-    }
-
-    .option__on {
-      display: grid;
-    }
-  }
-
-  .option__letter {
-    @apply font-medium text-fg;
-    min-width: 1.25rem;
-  }
-
-  .option__body {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: 0.25rem;
-    min-width: 0;
-  }
-
-  .option__text {
-    @apply text-fg-secondary;
-  }
-
-  .option:has(input:checked) .option__text {
-    @apply text-fg;
-  }
-
-  .option__consequence {
-    @apply text-sm text-fg-muted;
-  }
-
-  .option__recommended {
-    @apply inline-flex items-center gap-1 text-fg-muted;
-    flex-shrink: 0;
-  }
-
-  .decision__meta {
-    @apply text-sm text-fg-muted;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.5rem;
-
-    > div {
-      display: flex;
-      gap: 0.5rem;
-    }
-
-    dd {
-      @apply text-fg-secondary;
-      margin: 0;
-    }
-  }
-
-  .decision__link {
-    @apply inline-flex items-center gap-1 text-fg-secondary transition-colors duration-fast ease-standard hover:text-fg;
-  }
-
-  .decision__note,
-  .decision__note-toggle {
-    min-width: 0;
-  }
-
-  .decision__note-toggle {
-    align-self: flex-start;
-  }
-
-  .option__preview {
-    align-self: flex-start;
-    @apply text-sm;
-  }
-
-  .decision__status {
-    @apply text-sm text-fg-secondary;
-
-    &:empty {
-      display: none;
-    }
-  }
-</style>

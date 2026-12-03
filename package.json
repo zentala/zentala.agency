@@ -10,7 +10,7 @@
     "start": "astro dev",
     "predev": "npm run browserslist:update:if-stale",
     "prestart": "npm run browserslist:update:if-stale",
-    "prebuild": "npm run browserslist:update:if-stale",
+    "prebuild": "npm run browserslist:update:if-stale && npm run build --workspace @internal/decide-board -- --check",
     "build": "astro check && astro build",
     "postbuild": "node scripts/links/cli.mjs build-hook",
     "links": "node scripts/links/cli.mjs dist",

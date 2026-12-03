@@ -1,15 +1,36 @@
 {
   "name": "@internal/decide-board",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "exports": {
     "./core": "./src/core/index.ts",
     "./server": "./src/server/index.ts",
-    "./astro/handler": "./src/astro/answers-handler.ts",
-    "./astro": "./src/astro/index.ts"
+    "./astro/handler": {
+      "types": "./src/astro/answers-handler.ts",
+      "import": "./runtime/answers-handler.js"
+    },
+    "./astro": {
+      "types": "./src/astro/index.ts",
+      "import": "./runtime/index.js"
+    },
+    "./client": "./src/client/actions.ts",
+    "./ui": "./src/ui/DecisionBoard.astro",
+    "./styles.css": "./src/ui/styles.css"
   },
   "peerDependencies": {
     "astro": "^5.11.0"
+  },
+  "license": "UNLICENSED",
+  "files": [
+    "src",
+    "runtime",
+    "README.md"
+  ],
+  "scripts": {
+    "build": "node ./scripts/build.mjs",
+    "prepack": "node ./scripts/build.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0"
   }
 }
