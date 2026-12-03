@@ -8,14 +8,13 @@ import Hero from '@/components/Hero.astro'
 import Section from '@/components/primitives/sections/Section.astro'
 import SiteIcon from '@/components/primitives/SiteIcon.astro'
 import { buildBoard } from '@/lib/admin/board'
-import { readAnswers } from '@/lib/admin/answers'
-import { readDecideFile } from '@/lib/admin/decide-file'
-import { resolvePlanDir } from '@/lib/admin/plan-dir'
+import { getDecisionReader } from '@/lib/admin/reader'
 import { readLatestReport } from '@/lib/links/report'
 import { deadSummary, deadSummaryLabel } from '@/lib/links/view'
 
-const decide = readDecideFile(resolvePlanDir())
-const board = buildBoard(decide.items, readAnswers(resolvePlanDir()))
+const reader = getDecisionReader()
+const decide = reader.readDecisions()
+const board = buildBoard(decide.items, reader.readAnswers())
 const report = readLatestReport()
 
 const tools = [

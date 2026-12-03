@@ -13,14 +13,12 @@ import Section from '@/components/primitives/sections/Section.astro'
 import SectionHeader from '@/components/primitives/sections/SectionHeader.astro'
 import DecisionCard from '@/components/admin/DecisionCard.astro'
 import DecisionGroup from '@/components/admin/DecisionGroup.astro'
-import { readAnswers } from '@/lib/admin/answers'
 import { buildBoard } from '@/lib/admin/board'
-import { readDecideFile } from '@/lib/admin/decide-file'
-import { resolvePlanDir } from '@/lib/admin/plan-dir'
+import { getDecisionReader } from '@/lib/admin/reader'
 
-const planDir = resolvePlanDir()
-const decide = readDecideFile(planDir)
-const answers = readAnswers(planDir)
+const reader = getDecisionReader()
+const decide = reader.readDecisions()
+const answers = reader.readAnswers()
 const board = buildBoard(decide.items, answers)
 const answerById = new Map(answers.map((answer) => [answer.id, answer]))
 const fileDate = decide.modifiedAt

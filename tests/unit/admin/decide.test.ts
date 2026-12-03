@@ -1,4 +1,3 @@
-import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { parseDecide } from '@/lib/admin/decide'
@@ -112,12 +111,17 @@ describe('readDecideFile', () => {
   })
 })
 
-/** The private plan is not in the public repo: this runs where the plan checkout exists. */
-const REAL_FILE = join(process.cwd(), '..', '..', 'DECIDE.md')
-describe.skipIf(!existsSync(REAL_FILE))('the real .plan/DECIDE.md', () => {
+describe('a synthetic decision list', () => {
   it('parses every item line with zero unreadable lines', () => {
-    const text = readFileSync(REAL_FILE, 'utf8')
-    const lines = text.split(/\r?\n/).filter((l) => l.startsWith('- ['))
+    const text = [
+      '# Decisions',
+      '## First group',
+      '- [ ] 2026-01-01 · SYN-1: Example · options: A yes / B no',
+      '- [x] 2026-01-02 · SYN-2: Another question',
+      '## Later',
+      '- [ ] 2026-01-03 · (później) SYN-3: Deferred · options: A continue',
+    ].join('\n')
+    const lines = text.split(/\r?\n/).filter((line) => line.startsWith('- ['))
     const { items, errors } = parseDecide(text)
     expect(errors).toEqual([])
     expect(items).toHaveLength(lines.length)

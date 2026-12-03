@@ -3,9 +3,8 @@
  * the same behind the Astro dev middleware and in tests.
  */
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { appendAnswers, validateAnswers } from './answers'
-import { readDecideFile } from './decide-file'
-import { resolvePlanDir } from './plan-dir'
+import { validateAnswers } from './answers'
+import { getDecisionReader } from './reader'
 
 export const ANSWERS_ROUTE = '/__admin/answers'
 export const MAX_BODY_BYTES = 64 * 1024
@@ -60,8 +59,8 @@ export async function handleAnswersRequest(
   } catch {
     return send(res, 400, { ok: false, error: 'invalid JSON' })
   }
-  const dir = planDir ?? resolvePlanDir()
-  const validation = validateAnswers(body, readDecideFile(dir).items)
+  const reader = getDecisionReader(planDir)
+  const validation = validateAnswers(body, reader.readDecisions().items)
   if (!validation.ok) return send(res, 400, { ok: false, error: validation.error })
-  send(res, 200, { ok: true, saved: appendAnswers(dir, validation.answers) })
+  send(res, 200, { ok: true, saved: reader.appendAnswers(validation.answers) })
 }
