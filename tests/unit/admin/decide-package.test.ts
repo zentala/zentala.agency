@@ -1,5 +1,6 @@
 import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { tmpdir } from 'node:os'
 import { PassThrough } from 'node:stream'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { build } from 'esbuild'
@@ -10,7 +11,7 @@ import { handleAnswersRequest } from '@/lib/admin/answers-handler'
 
 const roots: string[] = []
 const plan = (option: string) => {
-  const root = mkdtempSync(join(process.cwd(), '.cache/cms-b1-tmp/plan-'))
+  const root = mkdtempSync(join(tmpdir(), 'decide-package-'))
   roots.push(root)
   writeFileSync(join(root, 'DECIDE.md'), `- [ ] 2026-01-01 · TEST-1: Example · options: ${option} synthetic\n`)
   return createDecisionReader(root)
