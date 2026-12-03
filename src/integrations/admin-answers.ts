@@ -1,4 +1,4 @@
 import { decideBoardIntegration } from '@internal/decide-board/astro'
-import { resolvePlanDir } from '../lib/admin/plan-dir'
+import { getDecisionReader } from '../lib/admin/reader'
 
-export const adminAnswersIntegration = decideBoardIntegration(resolvePlanDir)
+export const adminAnswersIntegration = decideBoardIntegration(getDecisionReader)
