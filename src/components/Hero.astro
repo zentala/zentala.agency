@@ -21,7 +21,7 @@ const { title, subtitle, eyebrow } = Astro.props
       style="--reveal-index: 1"
       class="hero-reveal mt-6 text-xl font-light text-fg-secondary sm:text-2xl md:text-3xl xl:text-4xl"
     >
-      {subtitle}
+      <slot name="subtitle">{subtitle}</slot>
     </h2>
   </div>
 </section>

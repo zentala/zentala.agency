@@ -17,3 +17,10 @@ surface, text, spacing and motion; the board's grid rules ship in its CSS. The s
 provides checkbox-off, done, external-link, recommended and comments; the host
 button supplies save, copy and add icons. No icon files are needed by the package.
 Do not import server adapters from browser code or include this UI in production.
+
+The optional `header` slot can include a server-rendered answered total marked
+with `data-answered-total`. The client refreshes it with the summary after save.
+A full write returns `{ ok, saved }`. For a short write the handler also
+returns `persisted`, the current stored values for submitted IDs with a
+saved answer. The form keeps edits that differ from those values. With a
+count-only partial receipt, every draft stays available for retry.

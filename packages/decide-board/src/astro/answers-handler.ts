@@ -62,5 +62,12 @@ export async function handleAnswersRequest(
   const reader = resolveDecisionReader(source)
   const validation = validateAnswers(body, reader.readDecisions().items)
   if (!validation.ok) return send(res, 400, { ok: false, error: validation.error })
-  send(res, 200, { ok: true, saved: reader.appendAnswers(validation.answers) })
+  const saved = reader.appendAnswers(validation.answers)
+  if (saved === validation.answers.length) return send(res, 200, { ok: true, saved })
+
+  // A count cannot identify the written rows. Read the same projection used on reload.
+  const submittedIds = new Set(validation.answers.map(({ id }) => id))
+  const persisted = reader.readAnswers().filter(({ id }) => submittedIds.has(id))
+    .map(({ id, choice, note }) => ({ id, choice: typeof choice === 'string' ? choice : null, note: typeof note === 'string' ? note : '' }))
+  send(res, 200, { ok: true, saved, persisted })
 }

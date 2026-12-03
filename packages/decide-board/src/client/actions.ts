@@ -53,15 +53,19 @@ function refreshCounts() {
     total += answered
     if (subhead) subhead.textContent = label + answered
   }
-  const counter = root.querySelector('[data-answered-total]')
-  if (counter) counter.textContent = String(total)
+  root.querySelectorAll('[data-answered-total]').forEach((counter) => {
+    counter.textContent = String(total)
+  })
 }
 
 const clock = () => new Date().toLocaleTimeString('pl-PL', { hour: '2-digit', minute: '2-digit' })
 
+let saving = false
 async function save() {
+  if (saving) return
   const changed = entries().filter(isChanged)
   if (changed.length === 0) return say('Nic nowego do zapisania: wybierz opcję albo wpisz notatkę.')
+  saving = true
   say('Zapisuję…')
   try {
     const response = await fetch(ENDPOINT, {
@@ -69,20 +73,34 @@ async function save() {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ answers: changed.map(({ id, choice, note }) => ({ id, choice, note })) }),
     })
-    const result = (await response.json()) as { ok: boolean; saved?: number; error?: string }
+    const result = (await response.json()) as { ok: boolean; saved?: number; persisted?: Pick<Entry, 'id' | 'choice' | 'note'>[]; error?: string }
     if (!response.ok || !result.ok) return say(`Nie zapisano: ${result.error ?? response.status}`)
+    const partial = result.saved !== changed.length
+    if (partial && !Array.isArray(result.persisted)) {
+      return say(`Nie potwierdzono całego zapisu (${result.saved ?? '?'} z ${changed.length}). Zachowano zmiany do ponownego zapisu.`)
+    }
+    const persisted = new Map(result.persisted?.map((row) => [row.id, row]))
     const time = clock()
-    for (const { id, card, choice, note } of changed) {
+    for (const entry of changed) {
+      const { id, card } = entry
+      const saved = partial ? persisted.get(id) : entry
+      if (!saved) continue
       answeredIds.add(id)
-      card.dataset.savedChoice = choice ?? ''
-      card.dataset.savedNote = note
+      const options = card.querySelectorAll<HTMLInputElement>('input[type="radio"]')
+      card.dataset.savedChoice = [...options].find((option) => option.value === saved.choice)?.value ?? ''
+      card.dataset.savedNote = saved.note.trim()
       const mark = card.querySelector('[data-status]')
-      if (mark) mark.textContent = `wysłano: ${choice ?? NOTE_ONLY_LABEL}, ${time}`
+      if (mark) mark.textContent = partial
+        ? `odpowiedź: ${saved.choice ?? NOTE_ONLY_LABEL}`
+        : `wysłano: ${saved.choice ?? NOTE_ONLY_LABEL}, ${time}`
     }
     refreshCounts()
+    if (partial) return say(`Zapisano ${result.saved} z ${changed.length}. Sprawdź pozostałe zmiany i zapisz ponownie.`)
     say(`Zapisano ${result.saved}: ${changed.map(({ id, choice }) => `${id} ${choice ?? NOTE_ONLY_LABEL}`).join(', ')}`)
   } catch {
     say('Nie zapisano: serwer deweloperski nie odpowiada.')
+  } finally {
+    saving = false
   }
 }
 

@@ -24,6 +24,7 @@ const answerById = new Map(answers.map((answer) => [answer.id, answer]))
 const fileDate = decide.modifiedAt ? new Date(decide.modifiedAt).toLocaleString('pl-PL', { dateStyle: 'medium', timeStyle: 'short' }) : ''
 ---
 <div class="decide-board" data-decide-board>
+  <slot name="header" />
   {
     decide.missing ? (
       <Section id="missing">

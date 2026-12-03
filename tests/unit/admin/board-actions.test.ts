@@ -1,4 +1,8 @@
 // @vitest-environment jsdom
+import { PassThrough } from 'node:stream'
+import type { IncomingMessage, ServerResponse } from 'node:http'
+import { buildBoard, parseDecide, type SavedAnswer, type CheckedAnswer } from '@internal/decide-board/core'
+import { handleAnswersRequest } from '@/lib/admin/answers-handler'
 import { afterEach, expect, it, vi } from 'vitest'
 
 afterEach(() => {
@@ -112,4 +116,90 @@ it('counts saved asked IDs once across retries, edits and deferred answers', asy
   save()
   await vi.waitFor(() => expect(status.textContent).toContain('Zapisano 2'))
   expect(counts()).toEqual(['3', label + '2', label + '1'])
+})
+
+it('keeps both drafts on a short receipt and advances all counters on a confirmed retry', async () => {
+  const label = '2 do podjęcia, z odpowiedzią: '
+  document.body.innerHTML = `
+    <div data-decide-board>
+      <h2><span data-answered-total>0</span></h2><p data-answered-total>0</p>
+      <header><p>${label}0</p></header>
+      <div data-group-count-label="${label}">
+        <div data-decision-id="A"><textarea>first</textarea><span data-status></span></div>
+        <div data-decision-id="B"><textarea>second</textarea><span data-status></span></div>
+      </div>
+      <span data-board-status></span><button data-action="save">Save</button>
+    </div>`
+  const fetchMock = vi.fn().mockImplementationOnce(async () => Response.json({ ok: true, saved: 1 }))
+    .mockImplementationOnce(async () => Response.json({ ok: true, saved: 2 }))
+  vi.stubGlobal('fetch', fetchMock)
+  vi.resetModules()
+  await import('../../../packages/decide-board/src/client/actions')
+  const save = () => document.querySelector<HTMLButtonElement>('button')!.click()
+  const counts = () => [...document.querySelectorAll('[data-answered-total], header p')].map((el) => el.textContent)
+  const status = document.querySelector('[data-board-status]')!
+  save()
+  await vi.waitFor(() => expect(status.textContent).toContain('1 z 2'))
+  expect(counts()).toEqual(['0', '0', label + '0'])
+  expect(document.querySelectorAll('[data-changed]')).toHaveLength(2)
+  expect([...document.querySelectorAll('[data-status]')].map(el => el.textContent)).toEqual(['', ''])
+
+  save()
+  const first = document.querySelector<HTMLTextAreaElement>('textarea')!
+  first.value = 'edited during retry'
+  first.dispatchEvent(new Event('input', { bubbles: true }))
+  await vi.waitFor(() => expect(status.textContent).toContain('Zapisano 2'))
+  expect(fetchMock.mock.calls[1][1].body).toBe(fetchMock.mock.calls[0][1].body)
+  expect(counts()).toEqual(['2', '2', label + '2'])
+  expect(first.value).toBe('edited during retry')
+  expect(first.parentElement?.dataset.savedNote).toBe('first')
+  expect([...document.querySelectorAll<HTMLElement>('[data-changed]')].map(el => el.dataset.decisionId)).toEqual(['A'])
+})
+
+it('retries only unresolved drafts after a partial writer returns the stored values', async () => {
+  document.body.innerHTML = `
+    <div data-decide-board>
+      <h2 data-answered-total>0</h2><p data-answered-total>0</p>
+      <header>Group: 0</header><div data-group-count-label="Group: ">
+        <div data-decision-id="A"><textarea>first</textarea></div>
+        <div data-decision-id="B"><textarea>second</textarea></div>
+      </div>
+      <span data-board-status></span><button data-action="save">Save</button>
+    </div>`
+  const parsed = parseDecide('- [ ] 2026-01-01 · A: First\n- [ ] 2026-01-01 · B: Second')
+  const history: SavedAnswer[] = []
+  const reader = {
+    readDecisions: () => ({ ...parsed, missing: false, path: 'fixture' }),
+    readAnswers: () => history,
+    appendAnswers: (answers: CheckedAnswer[]) => {
+      history.push({ ...answers[answers.length - 1], at: '2026-01-01T12:00:00Z' })
+      return 1
+    },
+  }
+  const fetchMock = vi.fn(async (_url: string, init: RequestInit) => {
+    const stream = new PassThrough()
+    const req = Object.assign(stream, { method: init.method, headers: { 'content-type': 'application/json' } })
+    let body = ''
+    const res = { setHeader() {}, end(text: string) { body = text } }
+    const handling = handleAnswersRequest(req as unknown as IncomingMessage, res as unknown as ServerResponse, reader)
+    stream.end(init.body)
+    await handling
+    return new Response(body)
+  })
+  vi.stubGlobal('fetch', fetchMock)
+  vi.resetModules()
+  await import('../../../packages/decide-board/src/client/actions')
+  const save = () => document.querySelector<HTMLButtonElement>('button')!.click()
+  const counts = () => [...document.querySelectorAll('[data-answered-total], header')].map(el => el.textContent)
+  const status = document.querySelector('[data-board-status]')!
+  save()
+  await vi.waitFor(() => expect(status.textContent).toContain('1 z 2'))
+  expect(counts()).toEqual(['1', '1', 'Group: 1'])
+  expect([...document.querySelectorAll<HTMLElement>('[data-changed]')].map(el => el.dataset.decisionId)).toEqual(['A'])
+  save()
+  await vi.waitFor(() => expect(status.textContent).toContain('Zapisano 1: A'))
+  expect(JSON.parse(String(fetchMock.mock.calls[1][1].body)).answers).toEqual([{ id: 'A', choice: null, note: 'first' }])
+  expect(history.map(({ id }) => id)).toEqual(['B', 'A'])
+  expect(buildBoard(parsed.items, reader.readAnswers()).answeredCount).toBe(2)
+  expect(counts()).toEqual(['2', '2', 'Group: 2'])
 })

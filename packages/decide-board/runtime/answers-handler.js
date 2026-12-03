@@ -236,7 +236,11 @@ async function handleAnswersRequest(req, res, source) {
   const reader = resolveDecisionReader(source);
   const validation = validateAnswers(body, reader.readDecisions().items);
   if (!validation.ok) return send(res, 400, { ok: false, error: validation.error });
-  send(res, 200, { ok: true, saved: reader.appendAnswers(validation.answers) });
+  const saved = reader.appendAnswers(validation.answers);
+  if (saved === validation.answers.length) return send(res, 200, { ok: true, saved });
+  const submittedIds = new Set(validation.answers.map(({ id }) => id));
+  const persisted = reader.readAnswers().filter(({ id }) => submittedIds.has(id)).map(({ id, choice, note }) => ({ id, choice: typeof choice === "string" ? choice : null, note: typeof note === "string" ? note : "" }));
+  send(res, 200, { ok: true, saved, persisted });
 }
 export {
   ANSWERS_ROUTE,
