@@ -13,13 +13,13 @@ const reader = getDecisionReader()
 const decide = reader.readDecisions()
 const answers = reader.readAnswers()
 const board = buildBoard(decide.items, answers)
+const heroTotalId = 'decision-hero-answered'
 ---
 <Layout title="Decyzje do podjęcia" description="Pytania do właściciela. Tylko dev." noindex>
-  <SharedDecisionBoard {decide} {answers} {Button} {SiteIcon} {Section} {SectionHeader} {localizeLink}>
-    <Hero slot="header" eyebrow="Tylko dev" title="Decyzje do podjęcia">
-      <Fragment slot="subtitle">
-        {decide.missing ? 'Brak pliku DECIDE.md' : <>{board.openCount} otwartych, <span data-answered-total>{board.answeredCount}</span> z odpowiedzią</>}
-      </Fragment>
-    </Hero>
-  </SharedDecisionBoard>
+  <Hero eyebrow="Tylko dev" title="Decyzje do podjęcia">
+    <Fragment slot="subtitle">
+      {decide.missing ? 'Brak pliku DECIDE.md' : <>{board.openCount} otwartych, <span id={heroTotalId} data-answered-total>{board.answeredCount}</span> z odpowiedzią</>}
+    </Fragment>
+  </Hero>
+  <SharedDecisionBoard {decide} {answers} {Button} {SiteIcon} {Section} {SectionHeader} {localizeLink} externalTotalId={heroTotalId} />
 </Layout>

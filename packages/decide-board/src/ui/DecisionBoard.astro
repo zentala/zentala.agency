@@ -13,6 +13,7 @@ type Props = ({ decide: DecideFile; answers: SavedAnswer[]; reader?: never } | {
   Section: AstroComponentFactory
   SectionHeader: AstroComponentFactory
   localizeLink: (url: string | undefined) => string | undefined
+  externalTotalId?: string
   endpoint?: string
 }
 const { Button, SiteIcon, Section, SectionHeader, localizeLink, endpoint = '/__admin/answers' } = Astro.props
@@ -23,8 +24,7 @@ const board = buildBoard(decide.items, answers)
 const answerById = new Map(answers.map((answer) => [answer.id, answer]))
 const fileDate = decide.modifiedAt ? new Date(decide.modifiedAt).toLocaleString('pl-PL', { dateStyle: 'medium', timeStyle: 'short' }) : ''
 ---
-<div class="decide-board" data-decide-board>
-  <slot name="header" />
+<div class="decide-board" data-decide-board data-external-total-id={Astro.props.externalTotalId}>
   {
     decide.missing ? (
       <Section id="missing">

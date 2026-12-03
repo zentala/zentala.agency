@@ -53,6 +53,9 @@ function refreshCounts() {
     total += answered
     if (subhead) subhead.textContent = label + answered
   }
+  const externalId = root.dataset.externalTotalId
+  const external = externalId && root.ownerDocument.getElementById(externalId)
+  if (external && external.hasAttribute('data-answered-total')) external.textContent = String(total)
   root.querySelectorAll('[data-answered-total]').forEach((counter) => {
     counter.textContent = String(total)
   })

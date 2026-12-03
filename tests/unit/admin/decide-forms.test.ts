@@ -77,3 +77,13 @@ describe('localizeLink', () => {
     expect(localizeLink('')).toBeUndefined()
   })
 })
+
+it('places the Agency hero first in the layout so the full first-view selector reaches it', async () => {
+  const { parse } = await import('@astrojs/compiler')
+  const { default: source } = await import('../../../src/components/admin/DecisionBoard.astro?raw')
+  const { ast } = await parse(source)
+  const layout = ast.children.find(node => node.type === 'component' && node.name === 'Layout')
+  if (layout?.type !== 'component') throw new Error('Missing Agency layout')
+  const elements = layout.children.filter(node => node.type !== 'text' && node.type !== 'comment')
+  expect(elements.map(node => 'name' in node && node.name)).toEqual(['Hero', 'SharedDecisionBoard'])
+})

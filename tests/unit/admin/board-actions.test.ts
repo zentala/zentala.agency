@@ -158,14 +158,20 @@ it('keeps both drafts on a short receipt and advances all counters on a confirme
 
 it('retries only unresolved drafts after a partial writer returns the stored values', async () => {
   document.body.innerHTML = `
-    <div data-decide-board>
-      <h2 data-answered-total>0</h2><p data-answered-total>0</p>
+    <section><h2><span id="host-total" data-answered-total>0</span></h2></section>
+    <div data-decide-board data-external-total-id="host-total">
+      <p data-answered-total>0</p>
       <header>Group: 0</header><div data-group-count-label="Group: ">
         <div data-decision-id="A"><textarea>first</textarea></div>
         <div data-decision-id="B"><textarea>second</textarea></div>
       </div>
       <span data-board-status></span><button data-action="save">Save</button>
     </div>`
+  document.body.insertAdjacentHTML('beforeend', `
+    <aside><span id="other-host-total" data-answered-total>7</span>
+      <div data-decide-board data-external-total-id="other-host-total"><p data-answered-total>7</p></div>
+      <p data-answered-total>99</p>
+    </aside>`)
   const parsed = parseDecide('- [ ] 2026-01-01 · A: First\n- [ ] 2026-01-01 · B: Second')
   const history: SavedAnswer[] = []
   const reader = {
@@ -194,12 +200,12 @@ it('retries only unresolved drafts after a partial writer returns the stored val
   const status = document.querySelector('[data-board-status]')!
   save()
   await vi.waitFor(() => expect(status.textContent).toContain('1 z 2'))
-  expect(counts()).toEqual(['1', '1', 'Group: 1'])
+  expect(counts()).toEqual(['1', '1', 'Group: 1', '7', '7', '99'])
   expect([...document.querySelectorAll<HTMLElement>('[data-changed]')].map(el => el.dataset.decisionId)).toEqual(['A'])
   save()
   await vi.waitFor(() => expect(status.textContent).toContain('Zapisano 1: A'))
   expect(JSON.parse(String(fetchMock.mock.calls[1][1].body)).answers).toEqual([{ id: 'A', choice: null, note: 'first' }])
   expect(history.map(({ id }) => id)).toEqual(['B', 'A'])
   expect(buildBoard(parsed.items, reader.readAnswers()).answeredCount).toBe(2)
-  expect(counts()).toEqual(['2', '2', 'Group: 2'])
+  expect(counts()).toEqual(['2', '2', 'Group: 2', '7', '7', '99'])
 })
