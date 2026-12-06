@@ -13,8 +13,23 @@ const range = (value, length) => {
   if (!Array.isArray(value) || value.length !== 2 || !value.every(Number.isSafeInteger) || value[0] < 0 || value[0] >= value[1] || value[1] > length) throw new Error('Invalid UTF-16 range')
 }
 
+const object = value => value !== null && typeof value === 'object' && !Array.isArray(value)
+const pair = value => Array.isArray(value) && value.length === 2 && value.every(Number.isSafeInteger) && value[0] >= 0 && value[0] < value[1]
+const contained = (inner, outer) => pair(inner) && inner[0] >= outer[0] && inner[1] <= outer[1]
+
+function validAnchorShape(anchor) {
+  if (!object(anchor) || typeof anchor.revision !== 'string' || !/^[0-9a-f]{64}$/.test(anchor.revision)) return false
+  const { block, quote, raw } = anchor
+  if (!object(block) || !pair(block.range) || !['paragraph', 'block', 'component'].includes(block.kind) || typeof block.text !== 'string' || !block.text.trim()) return false
+  if (!object(quote) || typeof quote.exact !== 'string' || !quote.exact.trim() || !Number.isSafeInteger(quote.offset) || quote.offset < 0 || block.text.slice(quote.offset, quote.offset + quote.exact.length) !== quote.exact) return false
+  if (raw !== undefined && (!object(raw) || !contained(raw.range, block.range) || typeof raw.text !== 'string')) return false
+  if (block.kind === 'component' && (!object(block.invocation) || !pair(block.invocation.range) || block.invocation.range[0] !== block.range[0] || block.invocation.range[1] !== block.range[1])) return false
+  return true
+}
+
 function validateAnchor(anchor, source) {
-  if (!anchor || anchor.revision !== hash(source)) throw new Error('Stale source revision')
+  if (!validAnchorShape(anchor)) throw new Error('Invalid anchor: raw or component invocation association')
+  if (anchor.revision !== hash(source)) throw new Error('Stale source revision')
   range(anchor.block?.range, source.length)
   required(anchor.block.text, 'rendered block text')
   required(anchor.quote?.exact, 'rendered quote')
@@ -26,7 +41,7 @@ function validateAnchor(anchor, source) {
     if (anchor.block.invocation.range[0] !== anchor.block.range[0] || anchor.block.invocation.range[1] !== anchor.block.range[1]) throw new Error('Invalid invocation association')
   }
   if (!['paragraph', 'block', 'component'].includes(anchor.block.kind)) throw new Error('Invalid block kind')
-  if (anchor.raw) {
+  if (anchor.raw !== undefined) {
     range(anchor.raw.range, source.length)
     if (anchor.raw.range[0] < anchor.block.range[0] || anchor.raw.range[1] > anchor.block.range[1] || source.slice(...anchor.raw.range) !== anchor.raw.text) throw new Error('Invalid raw selection')
   }
@@ -49,10 +64,26 @@ function ensureIgnore(dir) {
   try { writeFileSync(file, expected, { flag: 'wx', mode: 0o600 }) }
   catch (error) { if (error.code !== 'EEXIST') throw error }
   for (let attempt = 0; attempt < 20; attempt++) {
-    if (readRegular(file) === expected) return
+    const contents = readRegular(file)
+    if (contents.replace(/\r\n/g, '\n') === expected) return
+    if (contents !== '') throw new Error('Review store .gitignore must contain only coordination rules')
     Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 5)
   }
-  throw new Error('Review store .gitignore must contain only coordination rules')
+  // Recover only an empty interrupted initialization without truncating existing content.
+  const fd = openSync(file, constants.O_RDWR | (constants.O_NOFOLLOW ?? 0))
+  try {
+    const opened = fstatSync(fd)
+    const current = lstatSync(file)
+    if (!opened.isFile() || !current.isFile() || opened.dev !== current.dev || opened.ino !== current.ino) throw new Error('Review store .gitignore changed during initialization')
+    if (opened.size !== 0) {
+      const contents = readFileSync(fd, 'utf8')
+      const after = lstatSync(file)
+      if (!after.isFile() || opened.dev !== after.dev || opened.ino !== after.ino || contents.replace(/\r\n/g, '\n') !== expected) throw new Error('Review store .gitignore changed during initialization')
+      return
+    }
+    writeFileSync(fd, expected)
+  } finally { closeSync(fd) }
+  if (readRegular(file).replace(/\r\n/g, '\n') !== expected) throw new Error('Review store .gitignore changed during initialization')
 }
 
 
@@ -76,19 +107,14 @@ function load(ctx, diagnostics = []) {
     if (!text.length) { diagnostics.push({ file: name, code: 'empty-thread' }); continue }
     let value
     try { value = JSON.parse(text) } catch { throw new Error(`Malformed thread JSON: ${name}`) }
-    const object = item => item !== null && typeof item === 'object' && !Array.isArray(item)
     const nonempty = item => typeof item === 'string' && item.trim().length > 0
-    const pair = item => Array.isArray(item) && item.length === 2 && item.every(Number.isSafeInteger) && item[0] >= 0 && item[0] < item[1]
     const doc = object(value) && value.doc
     const anchor = object(value) && value.anchor
     const block = object(anchor) && anchor.block
     const quote = object(anchor) && anchor.quote
     const valid = object(value) && value.formatVersion === 1 && object(doc) && doc.project === ctx.identity.project && doc.collection === ctx.identity.collection && doc.file === ctx.identity.file && typeof value.id === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(value.id) && `${value.id}.json` === name && value.kind === 'comment' && ['open', 'done', 'declined', 'outdated', 'removed'].includes(value.status) && Number.isSafeInteger(value.rev) && value.rev > 0 && nonempty(value.createdBy) && nonempty(value.createdAt) && nonempty(value.updatedAt) && object(anchor) && nonempty(anchor.revision) && object(block) && pair(block.range) && ['paragraph', 'block', 'component'].includes(block.kind) && typeof block.text === 'string' && object(quote) && nonempty(quote.exact) && Number.isSafeInteger(quote.offset) && quote.offset >= 0 && Array.isArray(value.messages) && value.messages.length > 0 && value.messages.every(message => object(message) && nonempty(message.id) && nonempty(message.by) && nonempty(message.body) && nonempty(message.at))
     if (!valid) throw new Error(`Invalid thread file: ${name}`)
-    const contained = (inner, outer) => pair(inner) && inner[0] >= outer[0] && inner[1] <= outer[1]
-    const raw = anchor.raw
-    const invocation = block.invocation
-    if (!/^[0-9a-f]{64}$/.test(anchor.revision) || quote.offset + quote.exact.length > block.text.length || block.text.slice(quote.offset, quote.offset + quote.exact.length) !== quote.exact || (raw !== undefined && (!object(raw) || !contained(raw.range, block.range) || typeof raw.text !== 'string')) || (block.kind === 'component' && (!object(invocation) || !pair(invocation.range) || invocation.range[0] !== block.range[0] || invocation.range[1] !== block.range[1])) || (value.resolution !== undefined && (!object(value.resolution) || !nonempty(value.resolution.by) || !nonempty(value.resolution.note) || !nonempty(value.resolution.at) || !['open', 'done', 'declined', 'outdated', 'removed'].includes(value.resolution.status)))) throw new Error(`Invalid thread file: ${name}`)
+    if (!validAnchorShape(anchor) || (value.resolution !== undefined && (!object(value.resolution) || !nonempty(value.resolution.by) || !nonempty(value.resolution.note) || !nonempty(value.resolution.at) || !['open', 'done', 'declined', 'outdated', 'removed'].includes(value.resolution.status)))) throw new Error(`Invalid thread file: ${name}`)
     threads.push(value)
   }
   return threads

@@ -1,0 +1,5 @@
+{
+  "reason": "Preserve the three-file uncommitted C1 candidate. Round 5 scoped tests 17/17 and owning build exit 0. Independent FAIL remains on same-file concurrent initialization and portable ancestor confinement. Await owning PO design disposition. No integration.",
+  "parked_at": "2026-12-03T19:58:27.9619124+01:00",
+  "by": "zentala@mitx"
+}
