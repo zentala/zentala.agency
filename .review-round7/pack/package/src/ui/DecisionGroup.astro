@@ -1,0 +1,37 @@
+---
+/**
+ * One group of the decision board, dev only: a Section whose line-grid holds, per decision,
+ * the decision cell (DecisionCard, which holds its own note field).
+ */
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js'
+import DecisionCard from './DecisionCard.astro'
+import type { SavedAnswer } from '../core/answers'
+import type { DecideItem } from '../core/decide'
+
+export interface Props {
+  name: string
+  items: DecideItem[]
+  answers: Map<string, SavedAnswer>
+  answered: number
+  Section: AstroComponentFactory
+  SectionHeader: AstroComponentFactory
+  Button: AstroComponentFactory
+  SiteIcon: AstroComponentFactory
+  localizeLink: (url: string | undefined) => string | undefined
+}
+
+const { name, items, answers, answered, Section, SectionHeader, Button, SiteIcon, localizeLink } = Astro.props
+const countLabel = `${items.length} do podjęcia, z odpowiedzią: `
+---
+
+<Section>
+  <SectionHeader
+    headline={name}
+    subhead={countLabel + answered}
+  />
+  <div data-group-count-label={countLabel} class="line-grid" style="--cols-wide: 1; --cols-medium: 1; --cols-narrow: 1">
+    {
+      items.map((item) => <DecisionCard item={item} saved={answers.get(item.id)} {Button} {SiteIcon} {localizeLink} />)
+    }
+  </div>
+</Section>

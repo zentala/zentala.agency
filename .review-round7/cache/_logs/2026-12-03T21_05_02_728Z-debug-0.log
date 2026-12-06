@@ -1,0 +1,19 @@
+0 verbose cli /home/zentala/.openagents/nodejs/bin/node /home/zentala/.openagents/nodejs/bin/npm
+1 info using npm@10.9.8
+2 info using node@v22.22.3
+3 silly config load:file:/home/zentala/.openagents/nodejs/lib/node_modules/npm/npmrc
+4 silly config load:file:/home/zentala/code/zentala.agency/.plan/worktrees/cms-board-count-review/.npmrc
+5 silly config load:file:/home/zentala/.npmrc
+6 silly config load:file:/home/zentala/.npm-global/etc/npmrc
+7 verbose title npm pack ./.review-round7/source
+8 verbose argv "pack" "./.review-round7/source" "--offline" "--cache" "/home/zentala/code/zentala.agency/.plan/worktrees/cms-board-count-review/.review-round7/cache" "--pack-destination" ".review-round7/pack" "--json"
+9 verbose logfile logs-max:10 dir:/home/zentala/code/zentala.agency/.plan/worktrees/cms-board-count-review/.review-round7/cache/_logs/2026-12-03T21_05_02_728Z-
+10 verbose logfile /home/zentala/code/zentala.agency/.plan/worktrees/cms-board-count-review/.review-round7/cache/_logs/2026-12-03T21_05_02_728Z-debug-0.log
+11 silly logfile done cleaning log files
+12 silly packumentCache heap:4345298944 maxSize:1086324736 maxEntrySize:543162368
+13 verbose cwd /home/zentala/code/zentala.agency/.plan/worktrees/cms-board-count-review
+14 verbose os Linux 6.19.10-300.fc44.x86_64
+15 verbose node v22.22.3
+16 verbose npm  v10.9.8
+17 verbose exit 0
+18 info ok
