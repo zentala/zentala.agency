@@ -200,7 +200,7 @@ test('malformed thread shapes identify the file', async t => {
   const thread = await createThread(config, doc, { anchor, by: 'owner', body: 'Q' })
   const file = path.join(root, 'src/content/.review/one/blog/a.md', `${thread.id}.json`)
   const valid = JSON.parse(await readFile(file, 'utf8'))
-  for (const bad of [null, 1, [], {}, { ...valid, anchor: null }, { ...valid, messages: [null] }, { ...valid, rev: '1' }]) {
+  for (const bad of [null, 1, [], {}, { ...valid, anchor: null }, { ...valid, anchor: { ...valid.anchor, raw: null } }, { ...valid, messages: [null] }, { ...valid, rev: '1' }]) {
     await writeFile(file, JSON.stringify(bad))
     await assert.rejects(list(config, doc), new RegExp(thread.id))
   }
@@ -224,4 +224,78 @@ test('negated coordination ignore rules fail closed before creating lock files',
   await writeFile(path.join(dir, '.gitignore'), '.lock.sqlite*\n.*.json.*.tmp\n.gitignore.*.tmp\n!.lock.sqlite\n')
   await assert.rejects(createThread(config, doc, { anchor, by: 'owner', body: 'Q' }), /only coordination rules/)
   assert.deepEqual(await readdir(dir), ['.gitignore'])
+})
+
+test('null raw anchor is rejected before persistence and valid threads remain readable', async t => {
+  const { config, doc, anchor } = await fixture(t)
+  await assert.rejects(createThread(config, doc, { anchor: { ...anchor, raw: null }, by: 'owner', body: 'Q' }), /Invalid anchor/)
+  assert.deepEqual(await list(config, doc), [])
+  const thread = await createThread(config, doc, { anchor, by: 'owner', body: 'Q' })
+  await reply(config, doc, { id: thread.id, rev: 1, by: 'agent', body: 'A' })
+  assert.equal((await list(config, doc))[0].messages.length, 2)
+})
+
+test('equivalent CRLF ignore and empty interrupted initialization are recoverable', async t => {
+  const { root, config, doc, anchor } = await fixture(t)
+  const dir = path.join(root, 'src/content/.review/one/blog/a.md')
+  await mkdir(dir, { recursive: true })
+  const ignore = path.join(dir, '.gitignore')
+  const crlf = '.lock.sqlite*\r\n.*.json.*.tmp\r\n.gitignore.*.tmp\r\n'
+  await writeFile(ignore, crlf)
+  await createThread(config, doc, { anchor, by: 'owner', body: 'Q' })
+  assert.equal(await readFile(ignore, 'utf8'), crlf)
+  await writeFile(ignore, '')
+  await createThread(config, doc, { anchor, by: 'owner', body: 'Q2' })
+  assert.equal(await readFile(ignore, 'utf8'), crlf.replace(/\r\n/g, '\n'))
+  assert.equal((await list(config, doc)).length, 2)
+  await writeFile(ignore, 'custom rules\n')
+  await assert.rejects(createThread(config, doc, { anchor, by: 'owner', body: 'Q3' }), /only coordination rules/)
+  assert.equal(await readFile(ignore, 'utf8'), 'custom rules\n')
+})
+
+test('ignore initialization accepts a cooperating writer completing after the last read', async t => {
+  const { root, config, doc, anchor } = await fixture(t)
+  const dir = path.join(root, 'src/content/.review/one/blog/a.md')
+  await mkdir(dir, { recursive: true })
+  const ignore = path.join(dir, '.gitignore')
+  await writeFile(ignore, '')
+  const fs = await import('node:fs')
+  const { syncBuiltinESMExports } = await import('node:module')
+  const original = fs.default.fstatSync
+  const originalOpen = fs.default.openSync
+  let recoveryFd
+  t.mock.method(fs.default, 'openSync', function (file, flags, ...args) {
+    const fd = originalOpen(file, flags, ...args)
+    if (file === ignore && (flags & fs.constants.O_RDWR) === fs.constants.O_RDWR) recoveryFd = fd
+    return fd
+  })
+  let expected = '.lock.sqlite*\r\n.*.json.*.tmp\r\n.gitignore.*.tmp\r\n'
+  let injected = false
+  t.mock.method(fs.default, 'fstatSync', function (fd, ...args) {
+    const stat = original(fd, ...args)
+    if (!injected && fd === recoveryFd && stat.size === 0) {
+      injected = true
+      fs.writeFileSync(ignore, expected)
+      return original(fd, ...args)
+    }
+    return stat
+  })
+  syncBuiltinESMExports()
+  try {
+    await createThread(config, doc, { anchor, by: 'owner', body: 'Q' })
+    assert.equal(injected, true)
+    assert.equal(await readFile(ignore, 'utf8'), expected)
+    assert.equal((await list(config, doc)).length, 1)
+    await writeFile(ignore, '')
+    expected = 'unrelated content\n'
+    recoveryFd = undefined
+    injected = false
+    await assert.rejects(createThread(config, doc, { anchor, by: 'owner', body: 'Q2' }), /changed during initialization/)
+    assert.equal(injected, true)
+    assert.equal(await readFile(ignore, 'utf8'), expected)
+    assert.equal((await list(config, doc)).length, 1)
+  } finally {
+    t.mock.restoreAll()
+    syncBuiltinESMExports()
+  }
 })
