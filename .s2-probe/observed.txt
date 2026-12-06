@@ -1,0 +1,42 @@
+Agency {
+  astro: '5.11.0',
+  markdownRemark: '6.3.2',
+  fixture: '/home/zentala/code/zentala.agency/.plan/worktrees/cms-s2-anchors/src/content/blog/file-based-lease-for-parallel-agents.md'
+}
+real Markdown {"exact":"one checkout","offset":105,"block":"501-879","state":"anchored","range":[606,618],"raw":"one checkout","spans":[[606,618]],"contiguous":true}
+synthetic Markdown {"exact":"“same phrase”","offset":9,"block":"34-75","state":"anchored","range":[43,56],"raw":"\"same phrase\"","spans":[[43,56]],"contiguous":true,"utf8Start":49}
+synthetic Markdown {"exact":"same phrase","offset":10,"block":"34-75","state":"anchored","range":[44,55],"raw":"same phrase","spans":[[44,55]],"contiguous":true,"utf8Start":50}
+synthetic Markdown {"exact":"same phrase","offset":29,"block":"34-75","state":"anchored","range":[63,74],"raw":"same phrase","spans":[[63,74]],"contiguous":true,"utf8Start":69}
+synthetic Markdown {"exact":"Left same phrase","offset":0,"block":"79-102","state":"anchored","range":[79,95],"raw":"Left same phrase","spans":[[79,95]],"contiguous":true,"utf8Start":85}
+synthetic Markdown {"exact":"Bridge strong text","offset":0,"block":"137-160","state":"anchored","range":[137,159],"raw":"Bridge **strong** text","spans":[[137,144],[146,152],[154,159]],"contiguous":false,"utf8Start":143}
+synthetic Markdown {"exact":"& and …","offset":7,"block":"164-199","state":"block-only"}
+synthetic Markdown {"exact":"same token","offset":10,"block":"203-224","state":"anchored","range":[213,223],"raw":"same token","spans":[[213,223]],"contiguous":true,"utf8Start":221}
+stale base {"exact":"same phrase","offset":5,"block":"33-56","state":"anchored","range":[38,49],"raw":"same phrase","spans":[[38,49]],"contiguous":true}
+stale {"label":"unchanged","state":"attached","range":[38,49],"submissionWithOriginalRevision":"current","rawExactOccurrences":2,"exactAtOldOffset":true}
+stale {"label":"shifted","state":"attached","range":[56,67],"submissionWithOriginalRevision":"reject as stale","rawExactOccurrences":2,"exactAtOldOffset":false}
+stale {"label":"edited, duplicate remains","state":"outdated","reason":"missing contextual match","candidates":[],"submissionWithOriginalRevision":"reject as stale","rawExactOccurrences":1,"exactAtOldOffset":false}
+stale {"label":"deleted, duplicate remains","state":"outdated","reason":"missing contextual match","candidates":[],"submissionWithOriginalRevision":"reject as stale","rawExactOccurrences":1,"exactAtOldOffset":false}
+stale {"label":"old coordinates reused by different context","state":"outdated","reason":"missing contextual match","candidates":[],"submissionWithOriginalRevision":"reject as stale","rawExactOccurrences":2,"exactAtOldOffset":true}
+stale {"label":"identical context duplicated after shift","state":"outdated","reason":"ambiguous","candidates":[[56,67],[81,92]],"submissionWithOriginalRevision":"reject as stale","rawExactOccurrences":3,"exactAtOldOffset":false}
+DevStage current {
+  astro: '5.13.7',
+  markdownRemark: '6.3.6',
+  fixture: '/home/zentala/code/DevStage.IO/current/src/content/blog/understanding-devex.md'
+}
+real Markdown {"exact":"“building a developer portal.”","offset":46,"block":"1975-2370","state":"anchored","range":[2021,2051],"raw":"\"building a developer portal.\"","spans":[[2021,2051]],"contiguous":true}
+synthetic Markdown {"exact":"“same phrase”","offset":9,"block":"34-75","state":"anchored","range":[43,56],"raw":"\"same phrase\"","spans":[[43,56]],"contiguous":true,"utf8Start":49}
+synthetic Markdown {"exact":"same phrase","offset":10,"block":"34-75","state":"anchored","range":[44,55],"raw":"same phrase","spans":[[44,55]],"contiguous":true,"utf8Start":50}
+synthetic Markdown {"exact":"same phrase","offset":29,"block":"34-75","state":"anchored","range":[63,74],"raw":"same phrase","spans":[[63,74]],"contiguous":true,"utf8Start":69}
+synthetic Markdown {"exact":"Left same phrase","offset":0,"block":"79-102","state":"anchored","range":[79,95],"raw":"Left same phrase","spans":[[79,95]],"contiguous":true,"utf8Start":85}
+synthetic Markdown {"exact":"Bridge strong text","offset":0,"block":"137-160","state":"anchored","range":[137,159],"raw":"Bridge **strong** text","spans":[[137,144],[146,152],[154,159]],"contiguous":false,"utf8Start":143}
+synthetic Markdown {"exact":"& and …","offset":7,"block":"164-199","state":"block-only"}
+synthetic Markdown {"exact":"same token","offset":10,"block":"203-224","state":"anchored","range":[213,223],"raw":"same token","spans":[[213,223]],"contiguous":true,"utf8Start":221}
+stale base {"exact":"same phrase","offset":5,"block":"33-56","state":"anchored","range":[38,49],"raw":"same phrase","spans":[[38,49]],"contiguous":true}
+stale {"label":"unchanged","state":"attached","range":[38,49],"submissionWithOriginalRevision":"current","rawExactOccurrences":2,"exactAtOldOffset":true}
+stale {"label":"shifted","state":"attached","range":[56,67],"submissionWithOriginalRevision":"reject as stale","rawExactOccurrences":2,"exactAtOldOffset":false}
+stale {"label":"edited, duplicate remains","state":"outdated","reason":"missing contextual match","candidates":[],"submissionWithOriginalRevision":"reject as stale","rawExactOccurrences":1,"exactAtOldOffset":false}
+stale {"label":"deleted, duplicate remains","state":"outdated","reason":"missing contextual match","candidates":[],"submissionWithOriginalRevision":"reject as stale","rawExactOccurrences":1,"exactAtOldOffset":false}
+stale {"label":"old coordinates reused by different context","state":"outdated","reason":"missing contextual match","candidates":[],"submissionWithOriginalRevision":"reject as stale","rawExactOccurrences":2,"exactAtOldOffset":true}
+stale {"label":"identical context duplicated after shift","state":"outdated","reason":"ambiguous","candidates":[[56,67],[81,92]],"submissionWithOriginalRevision":"reject as stale","rawExactOccurrences":3,"exactAtOldOffset":false}
+real MDX prose {"exact":"resistance from the team","offset":122,"block":"827-1495","state":"anchored","range":[949,973],"raw":"resistance from the team","spans":[[949,973]],"contiguous":true}
+real MDX component {"plugin":"4.3.0","exact":"technical challenge","offset":57,"stamp":null,"component":[1497,1610],"attribute":[1504,1607],"rawCandidate":[1560,1579],"rawOccurrences":1}
