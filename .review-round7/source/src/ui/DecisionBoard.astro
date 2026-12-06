@@ -1,0 +1,135 @@
+---
+import type { AstroComponentFactory } from 'astro/runtime/server/index.js'
+import type { DecideFile } from '../server/decide-file'
+import type { SavedAnswer } from '../core/answers'
+import type { DecisionReader } from '../server/reader'
+import { buildBoard } from '../core/board'
+import DecisionCard from './DecisionCard.astro'
+import DecisionGroup from './DecisionGroup.astro'
+import './styles.css'
+type Props = ({ decide: DecideFile; answers: SavedAnswer[]; reader?: never } | { reader: DecisionReader | (() => DecisionReader); decide?: never; answers?: never }) & {
+  Button: AstroComponentFactory
+  SiteIcon: AstroComponentFactory
+  Section: AstroComponentFactory
+  SectionHeader: AstroComponentFactory
+  localizeLink: (url: string | undefined) => string | undefined
+  externalTotalId?: string
+  endpoint?: string
+}
+const { Button, SiteIcon, Section, SectionHeader, localizeLink, endpoint = '/__admin/answers' } = Astro.props
+const reader = typeof Astro.props.reader === 'function' ? Astro.props.reader() : Astro.props.reader
+const decide = reader ? reader.readDecisions() : Astro.props.decide!
+const answers = reader ? reader.readAnswers() : Astro.props.answers!
+const board = buildBoard(decide.items, answers)
+const answerById = new Map(answers.map((answer) => [answer.id, answer]))
+const fileDate = decide.modifiedAt ? new Date(decide.modifiedAt).toLocaleString('pl-PL', { dateStyle: 'medium', timeStyle: 'short' }) : ''
+---
+<div class="decide-board" data-decide-board data-external-total-id={Astro.props.externalTotalId}>
+  {
+    decide.missing ? (
+      <Section id="missing">
+        <div class="line-grid" style="--cols-wide: 1; --cols-medium: 1; --cols-narrow: 1">
+          <div class="content-grid__text">
+            <p class="text-fg-secondary">
+              Nie znaleziono pliku z decyzjami. Szukałem w <code>{decide.path}</code>. Ustaw{' '}
+              <code>ADMIN_PLAN_DIR</code> na folder planu albo utwórz w nim DECIDE.md.
+            </p>
+          </div>
+        </div>
+      </Section>
+    ) : (
+      <div class="admin-board" data-board-endpoint={endpoint}>
+        <div class="admin-content">
+        <Section id="summary">
+          <div class="line-grid line-grid--fill-last">
+            <div class="content-grid__text">
+              <p class="figure">{board.openCount}</p>
+              <p class="label">Otwarte pytania</p>
+            </div>
+            <div class="content-grid__text">
+              <p class="figure" data-answered-total>{board.answeredCount}</p>
+              <p class="label">Z zapisaną odpowiedzią</p>
+            </div>
+            <div class="content-grid__text">
+              <p class="label">DECIDE.md zmieniony</p>
+              <p class="text-fg-secondary">{fileDate}</p>
+            </div>
+            {board.groups.map((group) => (
+              <div class="content-grid__text">
+                <p class="figure">{group.items.length}</p>
+                <p class="label">{group.name}</p>
+              </div>
+            ))}
+          </div>
+        </Section>
+
+        {board.groups.map((group) => (
+          <DecisionGroup
+            name={group.name}
+            items={group.items}
+            answers={answerById}
+            answered={group.answered}
+            {Section} {SectionHeader} {Button} {SiteIcon} {localizeLink}
+          />
+        ))}
+
+        {board.deferred.length > 0 && (
+          <Section id="deferred">
+            <details class="deferred">
+              <summary class="deferred__summary">Na później ({board.deferred.length})</summary>
+              <div class="line-grid" style="--cols-wide: 1; --cols-medium: 1; --cols-narrow: 1">
+                {board.deferred.map((item) => (
+                  <DecisionCard item={item} saved={answerById.get(item.id)} {Button} {SiteIcon} {localizeLink} />
+                ))}
+              </div>
+            </details>
+          </Section>
+        )}
+
+        {decide.errors.length > 0 && (
+          <Section id="unreadable">
+            <SectionHeader
+              headline="Nie udało się odczytać"
+              subhead="Te linie z DECIDE.md mają błąd formatu. Są pokazane tak, jak stoją w pliku."
+            />
+            <div class="line-grid" style="--cols-wide: 1; --cols-medium: 1; --cols-narrow: 1">
+              {decide.errors.map((error) => (
+                <div class="content-grid__text">
+                  <p class="label">linia {error.line}: {error.error}</p>
+                  <p class="raw">{error.raw}</p>
+                </div>
+              ))}
+            </div>
+          </Section>
+        )}
+
+        </div>
+
+        <div class="admin-bar-wrap">
+          <div class="container-bordered">
+            <div class="admin-bar">
+              <p class="admin-bar__status" data-board-status role="status" aria-live="polite" />
+              <div class="admin-bar__fallback" data-copy-fallback hidden>
+                <p class="admin-bar__hint">Schowek jest zablokowany na tym adresie. Tekst jest zaznaczony: naciśnij Ctrl+C.</p>
+                <textarea class="admin-bar__text" data-copy-text readonly rows="4" aria-label="Odpowiedzi jako tekst"></textarea>
+              </div>
+              <div class="admin-bar__buttons">
+                <div data-action="save">
+                  <Button type="button" text="Zapisz" tier="primary" icon="save" arrow={false} />
+                </div>
+                <div data-action="copy">
+                  <Button type="button" text="Kopiuj" tier="secondary" icon="copy" arrow={false} />
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+</div>
+
+<script>
+  import '../client/actions'
+</script>

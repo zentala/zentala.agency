@@ -1,0 +1,121 @@
+[
+  {
+    "id": "@internal/decide-board@0.1.1",
+    "name": "@internal/decide-board",
+    "version": "0.1.1",
+    "size": 20179,
+    "unpackedSize": 81360,
+    "shasum": "0453753d1fe1fd2ebcd0c1cb5dba8c002825546e",
+    "integrity": "sha512-wIm5a9U8GDjzlleZn3G5Y5Fkon9K8CPdrreZvlMg0GbWfVfURjsUCuKCqTJoxqK1l5IwWQuAxQmYwf/I3FDM1g==",
+    "filename": "internal-decide-board-0.1.1.tgz",
+    "files": [
+      {
+        "path": "README.md",
+        "size": 1806,
+        "mode": 420
+      },
+      {
+        "path": "package.json",
+        "size": 831,
+        "mode": 420
+      },
+      {
+        "path": "runtime/answers-handler.js",
+        "size": 9636,
+        "mode": 420
+      },
+      {
+        "path": "runtime/index.js",
+        "size": 9922,
+        "mode": 420
+      },
+      {
+        "path": "src/astro/answers-handler.ts",
+        "size": 3069,
+        "mode": 420
+      },
+      {
+        "path": "src/astro/index.ts",
+        "size": 510,
+        "mode": 420
+      },
+      {
+        "path": "src/client/actions.ts",
+        "size": 8539,
+        "mode": 420
+      },
+      {
+        "path": "src/core/answer-text.ts",
+        "size": 553,
+        "mode": 420
+      },
+      {
+        "path": "src/core/answers.ts",
+        "size": 2246,
+        "mode": 420
+      },
+      {
+        "path": "src/core/board.ts",
+        "size": 1598,
+        "mode": 420
+      },
+      {
+        "path": "src/core/decide.ts",
+        "size": 5794,
+        "mode": 420
+      },
+      {
+        "path": "src/core/index.ts",
+        "size": 105,
+        "mode": 420
+      },
+      {
+        "path": "src/server/answers.ts",
+        "size": 1964,
+        "mode": 420
+      },
+      {
+        "path": "src/server/decide-file.ts",
+        "size": 948,
+        "mode": 420
+      },
+      {
+        "path": "src/server/index.ts",
+        "size": 108,
+        "mode": 420
+      },
+      {
+        "path": "src/server/plan-dir.ts",
+        "size": 996,
+        "mode": 420
+      },
+      {
+        "path": "src/server/reader.ts",
+        "size": 1053,
+        "mode": 420
+      },
+      {
+        "path": "src/ui/DecisionBoard.astro",
+        "size": 5684,
+        "mode": 420
+      },
+      {
+        "path": "src/ui/DecisionCard.astro",
+        "size": 5265,
+        "mode": 420
+      },
+      {
+        "path": "src/ui/DecisionGroup.astro",
+        "size": 1265,
+        "mode": 420
+      },
+      {
+        "path": "src/ui/styles.css",
+        "size": 19468,
+        "mode": 420
+      }
+    ],
+    "entryCount": 21,
+    "bundled": []
+  }
+]
