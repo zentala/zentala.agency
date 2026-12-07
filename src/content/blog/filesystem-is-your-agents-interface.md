@@ -65,3 +65,31 @@ projekt, żeby nie wymagał tłumaczenia".
 > Rozpisać moją strukturę plików, dlaczego taka. No i przykładowe krótkie instrukcje dla
 > agenta, albo nawet struktura plików jako instrukcja dla agenta, żywcem wycięta z moich
 > instrukcji.
+
+## Do wcielenia (dyktat 2026-12-07)
+
+Nowe punkty, których tekst wyżej jeszcze nie ma. Proponowany tytuł z tego dyktatu:
+„Dla agenta nazwy plików i folderów są instrukcjami jak każdy inny tekst. Oto jak pisać
+dzięki temu krótsze prompty”.
+
+- **Ścieżka jest promptem.** `wykonaj .plan/epics/007-refactor/tasks/004-change-repo-names.md`
+  mówi agentowi, że ma do czynienia z planem, z epikiem i z konkretnym taskiem, i wyznacza
+  zakres, zanim otworzy plik. Projektuj nazwy plików tak, żeby były instrukcjami.
+- **Folder mówi, czym jest treść:** `BACKLOG`, `IDEAS`, `PURPOSE`, `VISION`,
+  `ADR/NNN-decision-name.md`, `handoffs/`, `reports/`. Każda nazwa jest wybrana celowo.
+- **`inject.md` działa bez instrukcji.** Wrzucam robocze notatki do `.plan/inject.md`,
+  a agent, gdy na nie trafi, sam wciąga je do planu, np. do backlogu, choć żadna reguła
+  tego nie każe. Dla niego nazwa pliku jest instrukcją. To najmocniejszy dowód tezy
+  artykułu; warto nim otworzyć.
+
+<!-- TODO(owner): self-executing-instructions.md (part 9, published) already argues "the filename is the whole prompt". Decide the split: part 9 = one file (BACKLOG.md) as a prompt, part 11 = the whole folder system as an interface? -->
+
+> Agent traktuje nazwy plików i folderów jak część swoich instrukcji. „Wykonaj
+> .plan/epics/007-refactor/task/004-change-repos-names.md” mówi agentowi, że ma do
+> czynienia z planem, epikiem i konkretnym taskiem oraz ich scope, już za pomocą nazwy
+> plików! Zaprojektuj nazwy plików, aby były instrukcjami dla agenta. Inne struktury,
+> jakich używam: .plan/, Backlog, Ideas, Purpose, Vision, Adr/nnn-dec-name.md, Handoffs/,
+> Raports/. Sama nazwa folderu została wybrana celowo, aby mówić agentowi o tym, czym jest
+> content. Zdarza mi się wrzucać swoje notatki robocze do .plan/inject.md, a agent
+> automatycznie je wciąga do planu, np. do backlogu, kiedy na nie trafia, mimo że nie ma
+> takiej instrukcji, bo dla niego nazwa pliku jest instrukcją.

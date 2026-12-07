@@ -64,3 +64,23 @@ z dwóch ruchów: naprawiasz albo wpisujesz. Trzeciej opcji nie ma.
 > kiedy dopisujemy coś do backlogu, to zawsze musimy dopisywać łącznie z linkami do
 > reference file, po to, żeby oszczędzić agentowi czas na szukanie. Takie reguły trzeba
 > ustawić i też zapisać. W artykule.
+
+## Do wcielenia (dyktat 2026-12-07)
+
+Proponowany tytuł z tego dyktatu: „Self-improvement mechanisms in harness engineering”.
+Trzy struktury zamiast dwóch: backlog, improvements, feedback.
+
+- **Pilna poprawka w cudzym repo idzie do jego PO, nie do jego plików.** Agent wysyła
+  zlecenie przez Herdr do PO (product ownera) repozytorium, w którym siedzi problem. Ten
+  PO planuje i wykonuje zadanie u siebie, bo w swoim repo ma kontekst: jak planować, jaka
+  jest architektura. Rozszerza punkt 4 wyżej: backlog należy do repo z błędem, a gdy
+  sprawa jest pilna, wykonanie też.
+- **Wspólne narzędzia do wykresów dla obu stron.**
+
+<!-- TODO(owner): "Narzędzia do renderowania wykresów na obu stronach i to lanych własne style i wydanie z grafikami" is unclear. Which two sites, and what is the self-improvement link: one shared chart tool with each site's own style? -->
+
+> Self improvement mechanisms in harness engineering. Backlog, Improvements, Feedback.
+> Wysyła zlecenie do PO innego agenta przez Herdr, ten planuje i wykonuje zadanie w swoim
+> repo. Tak zwracamy się o pilne poprawki do innego repo, a dzięki temu, że przejmuje je
+> PO w repo, ma on kontekst, jak planować, jaka arch itd. Narzędzia do renderowania
+> wykresów na obu stronach i [nieczytelne: „to lanych”] własne style i wydanie z grafikami.
