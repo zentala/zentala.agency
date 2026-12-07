@@ -2,42 +2,73 @@
 title: 'Czy chcesz mieć własną fabrykę AI?'
 date: '2026-12-07'
 category: 'Innovation'
-excerpt: 'Elektryczność dała fabryki, które produkują masowo. AI daje fabryki pracy intelektualnej: plany, dokumenty, filmy, strony i aplikacje w jednym stylu i standardzie, na danych, które zostają w firmie.'
+excerpt: 'Masz więcej pomysłów niż czasu, żeby je opisać, nagrać i opublikować. Fabryka AI zamienia jedno nagranie głosowe w komplet materiałów na każdy kanał, w Twoim stylu, na danych, które zostają w firmie.'
 published: false
 ---
 
-<!-- NOTE(intent): first editorial pass on the owner's dictation (raw text: .plan/dumps/2026-12-07-three-more-article-dumps.md). The owner said the thesis is unclear; the proposal below is: AI's value is producing more than was ever possible, not replacing people, and a company wants that production on its own factory and its own data. Polish for review. -->
-<!-- TODO(owner): the dictation quotes "developers say 2026 was the year of harness engineering, 2027 will be the year of ..." — what is the 2027 word? "factory engineering" / "output engineering"? Needs a source or a plain claim. -->
-<!-- TODO(owner): the last line "Oferuję ustawianie fabryki, aby ta w…" is cut off. Is this the article's CTA (an offer to set up a factory)? -->
+<!-- NOTE(intent): second pass after the owner's answers of 2026-12-07 (raw text: .plan/dumps/2026-12-07-three-more-article-dumps.md and .plan/dumps/2026-12-07-owner-answers.md). The article advertises the factory set-up offer: who it is for, what one topic turns into, how the factory works, then the CTA. Polish for review; translate to English before publishing. -->
+<!-- NOTE(intent): audience = owners and creators with many ideas and little time who want hundreds of pieces in one consistent style. They know what a blog, a YouTube channel and a newsletter are; do not explain those. -->
+<!-- SOURCE: "2027 = the year of harness engineering" is the owner's own claim (answer of 2026-12-07), not a quote from a published source. -->
 <!-- CAVEAT: the 7k / 20k PLN interior design quotes are the owner's own experience; keep as an example, not as market data. -->
+<!-- CAVEAT: Google's spam policies penalise "scaled content abuse" (many pages made mainly to rank). The offer below is scaled publishing of the client's own ideas with review, not filler; keep that line in the text. -->
+<!-- TODO(owner): later offers named in the dictation, not in this text yet: the article-feedback plugin (feedback on a chosen fragment of a page) and "content hubs at mass scale" as a separate offer. Tracked in the private BACKLOG. -->
 
-Elektryczność dała fabryki, które produkują masowo rzeczy powtarzalne, w jednym standardzie. AI daje to samo pracy intelektualnej: plany, dokumenty, filmy, strony internetowe, aplikacje, w jednym stylu marki. Jeśli 2026 był rokiem budowania narzędzi dla agentów, w 2027 zaczniemy projektować to, co z nich wychodzi.
+Masz więcej pomysłów, niż zdążysz opisać, nagrać i opublikować. Jeden artykuł tygodniowo pisany ręcznie to 50 tekstów rocznie, a każdy z nich trafia na jeden kanał. Fabryka AI zamienia jedno nagranie głosowe w komplet materiałów na wszystkie kanały naraz, w jednym, Twoim stylu.
 
-## AI nie zastępuje ludzi. Robi dla nich to, co było niedostępne
+Elektryczność dała fabryki, które produkują masowo, w jednym standardzie. AI robi to samo z pracą intelektualną. Jeśli 2026 był rokiem pierwszych agentów, 2027 będzie rokiem harness engineeringu: budowania wokół agentów stanowiska pracy, które powtarzalnie oddaje gotowy produkt.
 
-AI automatyzuje czynności, ale przede wszystkim pozwala wykonać ich więcej niż kiedykolwiek. Jego zaletą nie jest zastąpienie człowieka, tylko dostarczenie mu produktu, który wymaga tyle pracy intelektualnej, że wcześniej nie dało się go zrobić. Chodzi o ilość szczegółów, której wcześniej nikt nie był w stanie objąć.
+## Dla kogo
 
-Pałace i francuskie château mają bogate zdobienia i sztukaterie, w które włożono ogrom pracy. Z AI ten poziom szczegółu stanie się dostępny dla każdego:
+- Masz wiedzę i pomysły, ale nie masz czasu, żeby z każdego zrobić artykuł, film i post.
+- Budujesz zaplecze treści wokół własnej marki lub własnego tematu i chcesz setek artykułów, uporządkowanych i zgodnych z wytycznymi.
+- Prowadzisz albo chcesz prowadzić kilka kanałów naraz, np. trzy, cztery kanały na YouTubie, każdy z innym stylem.
+- Chcesz, żeby treść nie wyglądała jak z generatora: ten sam styl przez lata, a nie inny w każdym odcinku.
+
+## Co dostajesz z jednego tematu
+
+Dyktujesz temat. Fabryka oddaje pakiet:
+
+- artykuł na blog, z linkami wewnętrznymi i metadanymi pod wyszukiwarkę;
+- post na LinkedIn, napisany pod ten kanał, a nie skrócony artykuł;
+- infografiki do artykułu i grafiki do serwisów z nadrukiem;
+- film z montażem i porządnymi napisami;
+- e-mail do newslettera.
+
+Jeden temat trafia na wszystkie kanały naraz, więc zasięg rośnie bez dodatkowej pracy z Twojej strony.
+
+## Jak działa fabryka
+
+1. **Styl zapisany w plikach.** Każdy kanał ma swoje zasady: ton, długość, układ, kolory, czcionki, czołówkę filmu, przykłady dobre i złe. Agent czyta je przed każdym zadaniem, więc dwudziesty film wygląda jak pierwszy.
+2. **Dyktujesz, nie piszesz.** Wejściem jest nagranie głosowe albo notatka. Fabryka porządkuje myśl, nie wymyśla jej za Ciebie.
+3. **Produkcja według wytycznych.** Fabryka robi pakiet z poprzedniego punktu i sprawdza go z zasadami kanału, zanim pokaże go Tobie.
+4. **Odbiór.** Czytasz i oglądasz, poprawiasz konkretne fragmenty. Poprawka trafia do zasad, więc ten sam błąd nie wraca w kolejnych materiałach.
+5. **Publikacja.** Gotowe materiały wychodzą na kanały według harmonogramu.
+
+Styl może się zmieniać: zmieniasz zasady i od następnego materiału wszystko idzie w nowym stylu, nadal spójnie. Możesz też dodać nakładkę na okazję, np. świąteczną oprawę na grudzień, i zdjąć ją w styczniu. Kanał, który przez kilka lat zbierze 300 filmów, nadal wygląda jak jedna seria.
+
+Fabryka skaluje Twoje pomysły, nie wypełniacz. Google karze strony z masą tekstów pisanych tylko pod pozycję w wynikach. Każdy materiał z fabryki wychodzi z Twojej myśli i przechodzi Twój odbiór, i to jest różnica, której wyszukiwarka i czytelnik szukają.
+
+## AI nie zastępuje ludzi. Daje im to, co było za drogie
+
+AI pozwala zrobić więcej, niż kiedykolwiek było możliwe. Jego wartością nie jest zastąpienie człowieka, tylko produkt, który wymagał tyle pracy, że wcześniej nikt go nie zamawiał.
+
+Pałace i francuskie château mają zdobienia i sztukaterie, w które włożono ogrom pracy. Z AI ten poziom szczegółu stanie się dostępny dla każdego:
 
 - za kilka lat każdy kupi meble na wymiar i zaplanuje sztukaterie w mieszkaniu;
-- zintegrowane systemy zarządzania budynkiem staną się standardem w domach i mieszkaniach; każdy kabel i każda rurka będą zmapowane, także dla robotów;
-- projektant wnętrz będzie wybierał z milionów produktów z modelami 3D, a lampy, stoły i regały będą obiektami parametrycznymi do zamówienia i dopasowania.
+- zintegrowane systemy zarządzania budynkiem staną się standardem; każdy kabel i każda rurka będą zmapowane, także dla robotów;
+- projektant wnętrz będzie wybierał z milionów produktów z modelami 3D, a lampy, stoły i regały będą obiektami do zamówienia na wymiar.
 
-Projekt mieszkania za 7 tys. zł nie był dość szczegółowy. Na forum projektantów usłyszałem, że taki poziom dają tylko najlepsze studia w Polsce i trzeba szukać budżetu 20 tys. Te efekty będą dla każdego. To samo dotknie każdą branżę.
+Projekt mieszkania za 7 tys. zł nie był dość szczegółowy. Na forum projektantów usłyszałem, że taki poziom dają tylko najlepsze studia w Polsce i trzeba szukać budżetu 20 tys. Te efekty będą dla każdego, w każdej branży. Treść jest pierwszą z nich.
 
-## Po co firmie własna fabryka
+## Dlaczego własna fabryka, a nie usługa w chmurze
 
 - **Dane są przewagą, więc zostają u Ciebie.** Nie chcesz, żeby inni trenowali na nich swoje AI.
-- **Dostęp ma pasować do roli.** Pracownik, który nie zna się na technologii, nie powinien mieć dostępu wysokiego szczebla. Chcesz własny czat i własne przepływy pracy.
-- **Przychodnia:** lokalny serwer AI, dyktowanie głosowe, lokalne modele medyczne w czacie. Dane nie opuszczają placówki, a dokumentacja powstaje automatycznie.
-- **Lokalna prasa:** własne AI, które zna lokalną specyfikę i obrady rady, sprawdza twierdzenia w bazach źródłowych i robi okładkę w stylu redakcji, z jej obiektami. Pałac na wizualizacji z 1990 roku wygląda jak w 1990, a nie 10 lat później.
-- **Marka:** setki filmów we wspólnym stylu, jeden materiał na wszystkie platformy.
+- **Dostęp pasuje do roli.** Pracownik bez wiedzy technicznej nie dostaje dostępu wysokiego szczebla. Masz własny czat i własne przepływy pracy.
+- **Przychodnia:** lokalny serwer AI, dyktowanie, lokalne modele medyczne. Dane nie opuszczają placówki, a dokumentacja powstaje automatycznie.
+- **Lokalna prasa:** AI, które zna lokalną specyfikę i obrady rady, sprawdza twierdzenia w źródłach i robi okładkę w stylu redakcji. Pałac na wizualizacji z 1990 roku wygląda jak w 1990, a nie 10 lat później.
 
-## Co fabryka produkuje powtarzalnie
+## Ustawię Ci fabrykę
 
-- plany i dokumenty
-- filmy (montaż)
-- strony internetowe
-- wtyczki i aplikacje
-- infografiki
-- obrazy AI
+Ustawiam fabryki AI od zera: zapisuję Twój styl dla każdego kanału, podłączam dyktowanie, produkcję, odbiór i publikację, i uczę Cię z niej korzystać. Na koniec dyktujesz temat i dostajesz pakiet gotowy do publikacji.
+
+Zaczynamy od jednego tematu i jednego pakietu, żebyś zobaczył wynik, zanim zdecydujesz o reszcie. [Napisz, o czym chcesz publikować i na jakich kanałach](/contact).

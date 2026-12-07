@@ -32,7 +32,7 @@ Agent napisze nowy kod szybko. Zmiana kodu, który już istnieje i jest złożon
 
 ## 3. Czas przesunął się na makiety i wymagania
 
-- Odkąd fabryka AI produkuje z taśmy to, co zaplanuję, 40% czasu spędzam na wielokrotnym odbieraniu klikalnych makiet. Kolejną część na architekturze i wymaganiach funkcjonalnych do PRD. Na ich podstawie AI buduje plan wdrożenia, który potem wdraża.
+- Odkąd fabryka AI produkuje z taśmy to, co zaplanuję, 35–40% czasu spędzam na wielokrotnym odbieraniu klikalnych makiet. Kolejną część na architekturze i wymaganiach funkcjonalnych do PRD. Na ich podstawie AI buduje plan wdrożenia, który potem wdraża.
 - Makiety najlepiej robić od razu w docelowym stacku, np. w JSX, a nie w HTML.
 - AI może oceniać własny wynik w trakcie pisania, bez osobnego modelu decyzyjnego, i ten wynik nadaje się wprost do decyzji, np. do wyceny zadań w backlogu.
 - Słychać głównie o skopiowanym oprogramowaniu i reverse engineeringu. Napisać program od zera nadal jest trudno: dużo pracy idzie w UX i przepływy użytkownika. Obecne modele projektują dobre landing page, gorzej idzie im UI aplikacji. Zapotrzebowanie na inżynierów UX rośnie.

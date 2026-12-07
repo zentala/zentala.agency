@@ -7,8 +7,6 @@ published: false
 ---
 
 <!-- NOTE(intent): first editorial pass on the owner's 12-point dump (raw text: .plan/dumps/2026-12-07-two-article-dumps.md). Points regrouped under five theses, wording kept close to the owner's. Business points 26-31 from the second dump moved here. Language: Polish for review; translate to English before publication, like the rest of the blog. -->
-<!-- TODO(owner): point 11 was cut off mid-sentence ("AI obniża koszty, ale wiele rzeczy jakie nin…"). What was the rest? -->
-<!-- TODO(owner): mockup time is 35% here and 40% in the second article. Pick one number. -->
 
 AI obniżyło koszt pisania kodu i treści. Nie obniżyło kosztu złych decyzji: co budować, kto to sprzeda i komu powierzyć budżet. Poniżej to, co z tego wynika dla właściciela firmy.
 
@@ -29,7 +27,7 @@ Włamania będą. Te same narzędzia, które piszą Ci aplikację, piszą też a
 ## 3. Wygrywa UX i sprzedaż, nie sam kod
 
 - Skoro da się napisać prawie wszystko, pytanie brzmi: kto ma systemy, w których płyną procesy, i kto to sprzeda i wdroży. Sprzedaż zyskuje na znaczeniu.
-- Dwóch nietechnicznych menedżerów „vibecoduje” aplikację i załóżmy, że AI napisze obie poprawnie. Wygra ta, której ludzie będą używać, czyli ta z lepszym UX. Dlatego 35% czasu spędzam na poprawianiu klikalnych makiet, zanim zlecę fabryce budowę.
+- Dwóch nietechnicznych menedżerów „vibecoduje” aplikację i załóżmy, że AI napisze obie poprawnie. Wygra ta, której ludzie będą używać, czyli ta z lepszym UX. Dlatego 35–40% czasu spędzam na poprawianiu klikalnych makiet, zanim zlecę fabryce budowę.
 - Fabryka może produkować dokumenty, książki, artykuły, blogi i wideo, najlepiej wszystko naraz, we wspólnym stylu marki.
 - Gdy produkujesz kilka razy więcej, wąskim gardłem staje się sprzedaż: kto przekona klienta albo zarząd do inwestycji. W projekcie open source: kto zapłaci za tokeny. Trzeba umieć zbudować społeczność. Komunikacja wokół wdrożenia jest w cenie.
 
