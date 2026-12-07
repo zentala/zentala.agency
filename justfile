@@ -55,6 +55,10 @@ check:
     npm run audit:prod
     $env:PUBLIC_PLAYWRIGHT_TEST = 'true'; npx playwright test --project=chromium {{critical_specs}}
 
+# offline reader: every post incl. drafts in one HTML file (dev server also serves it at /offline/czytnik.html)
+reader out="offline/czytnik.html":
+    npx offline-reader --out {{out}} --source zentala.agency=src/content/blog
+
 # remove build output
 clean:
     Remove-Item -Recurse -Force -ErrorAction SilentlyContinue dist, .astro

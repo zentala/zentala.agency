@@ -1,0 +1,28 @@
+{
+  "name": "@internal/offline-reader",
+  "version": "0.1.0",
+  "description": "Render every article of one or more Astro content folders, drafts included, into one self-contained HTML file for offline reading on a phone.",
+  "type": "module",
+  "license": "UNLICENSED",
+  "bin": {
+    "offline-reader": "./bin/offline-reader.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./src/index.d.ts",
+      "import": "./src/index.mjs"
+    }
+  },
+  "files": [
+    "bin",
+    "src",
+    "README.md"
+  ],
+  "dependencies": {
+    "@astrojs/markdown-remark": "^6.0.0 || ^7.0.0",
+    "gray-matter": "^4.0.3"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
