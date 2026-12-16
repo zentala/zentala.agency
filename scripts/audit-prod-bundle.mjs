@@ -77,7 +77,16 @@ function walk(dir, files = []) {
 
 import { dirname, normalize, resolve as pathResolve } from 'node:path'
 
+// The edit transport must be absent even from lazy or unreferenced chunks.
+const BLOG_EDIT_MARKERS = [
+  'dev/blog-edit',
+  'blog-edit-dev',
+  '.blog-edit-',
+  'invalid-proof',
+]
+
 const FORBIDDEN_RUNTIME = [
+  ...BLOG_EDIT_MARKERS,
   'simple-git',
   'dev/blog-version-panel',
   '/api/dev/',
@@ -131,8 +140,7 @@ function main() {
     process.exit(2)
   }
 
-  // Audit checks reachability from prod HTML, not dead files in _astro/.
-  // Vite emits chunks for tree-shaken islands but HTML never links them.
+  // Other dev islands may leave dead chunks that production HTML never links.
   const allFiles = walk(DIST)
   const htmlFiles = allFiles.filter((f) => f.endsWith('.html'))
   const reachable = new Set()
@@ -150,10 +158,11 @@ function main() {
   }
 
   const failures = []
-  for (const file of reachable) {
+  const bundles = allFiles.filter((file) => SCAN_EXT.has(file.slice(file.lastIndexOf('.')).toLowerCase()))
+  for (const file of new Set([...reachable, ...bundles])) {
     const content = readFileSync(file, 'utf8')
     const lines = content.split('\n')
-    for (const needle of FORBIDDEN_RUNTIME) {
+    for (const needle of reachable.has(file) ? FORBIDDEN_RUNTIME : BLOG_EDIT_MARKERS) {
       if (content.includes(needle)) {
         const idx = lines.findIndex((l) => l.includes(needle))
         failures.push({ file: file.replace(ROOT, ''), needle, line: idx + 1 })
@@ -182,7 +191,7 @@ function main() {
   const mb = (totalBytes / 1024 / 1024).toFixed(2)
 
   if (failures.length > 0) {
-    console.error(`audit-prod-bundle: FOUND ${failures.length} runtime-reachable dev strings\n`)
+    console.error(`audit-prod-bundle: FOUND ${failures.length} forbidden production artifacts\n`)
     for (const f of failures) {
       console.error(`  ${f.file}:${f.line}  →  "${f.needle}"`)
     }

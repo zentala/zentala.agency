@@ -7,6 +7,7 @@ import sitemap from '@astrojs/sitemap'
 import { adminAnswersIntegration } from './src/integrations/admin-answers'
 import { rehypeParkedLinks } from './src/lib/links/rehype-parked-links'
 import { blogVersionHistoryDevPlugin } from './src/lib/dev/git-history/vitePlugin'
+import { blogEditDevPlugin } from './src/lib/dev/blog-edit/vitePlugin'
 
 /** True when Astro was invoked as `astro build`, false for `astro dev`/`preview`. */
 const isBuild = process.argv.includes('build')
@@ -120,7 +121,7 @@ export default defineConfig({
     // running dev server dies with `TypeError: jsxDEV is not a function`.
     // Separate cache dirs; neither run can poison the other.
     cacheDir: isBuild ? 'node_modules/.vite-build' : 'node_modules/.vite-dev',
-    plugins: [blogVersionHistoryDevPlugin()],
+    plugins: [blogVersionHistoryDevPlugin(), blogEditDevPlugin()],
     resolve: {
       alias: {
         '@': '/src',
