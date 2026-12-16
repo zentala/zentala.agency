@@ -44,6 +44,12 @@ if (!author) {
 }
 
 const { Content, headings } = await post.render()
+const editVersion = import.meta.env.DEV
+  ? await (await import('@/components/dev/blog-edit/postVersion')).postVersion(post)
+  : undefined
+const BlogEdit = import.meta.env.DEV && editVersion
+  ? (await import('@/components/dev/blog-edit/BlogEdit.astro')).default
+  : null
 
 // Series siblings, ordered by part number.
 const seriesPosts = post.data.series
@@ -295,6 +301,7 @@ const summaryClass =
             >
               <Content />
             </article>
+            {BlogEdit && <BlogEdit slug={post.slug} version={editVersion} />}
           </div>
         </div>
 

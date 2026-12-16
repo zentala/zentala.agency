@@ -81,6 +81,8 @@ import { dirname, normalize, resolve as pathResolve } from 'node:path'
 const BLOG_EDIT_MARKERS = [
   'dev/blog-edit',
   'blog-edit-dev',
+  'data-blog-edit',
+  'blog-edit:pending:',
   '.blog-edit-',
   'invalid-proof',
 ]

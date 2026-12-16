@@ -2,6 +2,7 @@
 import GalleryEntry from './GalleryEntry.astro'
 import GalleryCell from './GalleryCell.astro'
 import { loadGallerySamples } from './samples'
+import BlogEdit from '@/components/dev/blog-edit/BlogEdit.astro'
 import PostMeta from '@/components/blog/PostMeta.astro'
 import PostNav from '@/components/blog/PostNav.astro'
 import PostToc from '@/components/blog/PostToc.astro'
@@ -34,6 +35,11 @@ const headings = [
 ]
 const postUrl = `https://zentala.agency/blog/${post.slug}/`
 ---
+
+<GalleryEntry id="blog-edit" cols={2}>
+  <GalleryCell label="Preview"><BlogEdit sample="preview" /></GalleryCell>
+  <GalleryCell label="Saved"><BlogEdit sample="saved" /></GalleryCell>
+</GalleryEntry>
 
 <GalleryEntry id="post-meta" cols={3}>
   <GalleryCell label="sm, subtle (default)">

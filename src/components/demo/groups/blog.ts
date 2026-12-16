@@ -8,6 +8,14 @@ export const BLOG_GROUP: GalleryGroup = {
   title: 'Blog',
   items: [
     {
+      id: 'blog-edit',
+      name: 'BlogEdit',
+      path: 'dev/blog-edit/BlogEdit.astro',
+      purpose: 'Compare a phrase before saving, then accept or undo the correction.',
+      props: 'slug, version, sample (preview or saved)',
+      usedNote: 'Blog posts in development',
+    },
+    {
       id: 'post-meta',
       name: 'PostMeta',
       path: 'blog/PostMeta.astro',

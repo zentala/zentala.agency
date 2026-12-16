@@ -1,0 +1,85 @@
+---
+import SiteIcon from '@/components/primitives/SiteIcon.astro'
+import ReviewControlStyles from '@/components/review-mockup/ReviewControlStyles.astro'
+import ReviewTextStyles from '@/components/review-mockup/ReviewTextStyles.astro'
+import ReviewThreadStyles from '@/components/review-mockup/ReviewThreadStyles.astro'
+import { actions, type Action } from './actions'
+
+interface Props {
+  slug?: string
+  version?: string
+  sample?: 'preview' | 'saved'
+}
+
+const { slug, version, sample } = Astro.props
+const shown: Action[] = sample === 'saved' ? ['accept', 'undo'] : ['save', 'revise', 'cancel']
+---
+
+<ReviewControlStyles />
+<ReviewTextStyles />
+<ReviewThreadStyles />
+<div
+  class="not-prose rv-thread is-active"
+  data-blog-edit={slug ?? 'sample'}
+  data-version={version}
+  hidden={!sample}
+  inert={!!sample}
+  role="group"
+  aria-label="Edit selected text"
+>
+  <div role="status">{sample === 'saved' && 'Saved'}</div>
+  <div class="rv-diff" data-rv-diff>
+    {
+      sample && (
+        <Fragment>
+          The <del>first</del> <ins>second</ins> draft
+        </Fragment>
+      )
+    }
+  </div>
+  <div class="flex flex-wrap" data-controls>
+    {
+      Object.entries(actions).map(([action, [label, icon]]) => (
+        <button
+          type="button"
+          class={action === 'edit' ? 'rv-popover__btn' : 'rv-link'}
+          data-action={action}
+          hidden={!sample || !shown.includes(action as Action)}
+        >
+          <SiteIcon name={icon} size={18} />
+          {label}
+        </button>
+      ))
+    }
+  </div>
+</div>
+{slug && version && <script is:inline type="module" src="/src/components/dev/blog-edit/index.ts" />}
+
+<style is:global>
+  [data-blog-edit] [hidden] {
+    display: none;
+  }
+
+  [data-blog-edit].rv-popover {
+    position: fixed;
+  }
+
+  [data-blog-edit] button {
+    min-height: 2.75rem;
+    padding-inline: 0.625rem;
+  }
+
+  [data-blog-edit] button:disabled {
+    color: var(--color-text-subtle);
+  }
+
+  [data-blog-edit] .rv-diff,
+  #post-content .rv-ins {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  #post-content .rv-ins--editing:empty::before {
+    content: '\200b';
+  }
+</style>
