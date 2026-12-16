@@ -54,6 +54,9 @@ nul
 # Git worktrees (parallel branch checkouts, not branch content)
 .claude/worktrees/
 
+# Private plans and task worktrees are independent of the published site.
+/.plan/
+
 # kb session logs — per-session noise, not project history
 .plan/sessions/
 

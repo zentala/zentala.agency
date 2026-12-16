@@ -1,0 +1,8 @@
+land:
+  enabled: true
+  branch: dev
+  setup: npm ci --no-audit --no-fund && chmod -x packages/offline-reader/bin/offline-reader.mjs
+  check_default: SKIP_BROWSERSLIST_UPDATE=1 just --shell pwsh --shell-arg=-NoProfile --shell-arg=-Command check
+  write_set: enforce
+  max_workers: 1
+  after_land: none
