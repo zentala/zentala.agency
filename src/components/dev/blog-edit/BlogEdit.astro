@@ -7,7 +7,7 @@ import { actions, type Action } from './actions'
 
 interface Props {
   slug?: string
-  version?: string
+  version?: string | { stale: true }
   sample?: 'preview' | 'saved'
 }
 
@@ -15,6 +15,10 @@ const { slug, version, sample } = Astro.props
 const shown: Action[] = sample === 'saved' ? ['accept', 'undo'] : ['save', 'revise', 'cancel']
 ---
 
+{typeof version === 'object' ? (
+  <script is:inline type="module" data-blog-edit-recover={slug} src="/src/components/dev/blog-edit/recover.ts"></script>
+) : (
+<Fragment>
 <ReviewControlStyles />
 <ReviewTextStyles />
 <ReviewThreadStyles />
@@ -54,6 +58,8 @@ const shown: Action[] = sample === 'saved' ? ['accept', 'undo'] : ['save', 'revi
   </div>
 </div>
 {slug && version && <script is:inline type="module" src="/src/components/dev/blog-edit/index.ts" />}
+</Fragment>
+)}
 
 <style is:global>
   [data-blog-edit] [hidden] {

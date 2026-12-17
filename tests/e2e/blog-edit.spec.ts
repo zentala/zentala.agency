@@ -26,11 +26,15 @@ async function fixture(page: Page, root: string) {
   await writeFile(path, original)
   const editor = createBlogEditor(root)
   const bundle = await build({
-    entryPoints: ['src/components/dev/blog-edit/index.ts'],
+    entryPoints: ['src/components/dev/blog-edit/index.ts', 'src/components/dev/blog-edit/recover.ts'],
+    outdir: 'blog-edit',
+    define: { 'import.meta.hot': 'window.hot' },
     write: false,
     bundle: true,
     format: 'esm',
   })
+  const script = (name: string) => bundle.outputFiles.find((file) => file.path.endsWith(name + '.js'))!.text
+  let staleBody: string | undefined
   const styles = await Promise.all(
     [
       'review-mockup/ReviewControlStyles',
@@ -49,6 +53,16 @@ async function fixture(page: Page, root: string) {
     )
     .join('')
   await page.route(url, async (route) => {
+    // The first Vite navigation beats Astro's store. No second HMR message arrives.
+    if (staleBody !== undefined) {
+      const body = staleBody
+      staleBody = undefined
+      return route.fulfill({
+        contentType: 'text/html',
+        body: `<article id="post-content"><p>${body}</p></article>
+          <script type="module" data-blog-edit-recover="${slug}">${script('recover')}</script>`,
+      })
+    }
     const bytes = await readFile(path)
     await route.fulfill({
       contentType: 'text/html',
@@ -59,14 +73,24 @@ async function fixture(page: Page, root: string) {
       <div hidden data-blog-edit="${slug}" data-version="${fileVersion(bytes)}">
         <div role="status"></div><div class="rv-diff" data-rv-diff></div>
         <div data-controls>${buttons}</div>
-      </div><script type="module">${bundle.outputFiles[0].text}</script>`,
+      </div><script type="module">
+        window.hot = { on(name, listener) {
+          window.addEventListener(name, async () => { await listener(); location.reload() })
+        } }
+        ${script('index')}
+      </script>`,
     })
   })
   await page.route('/api/dev/blog-edit/', async (route) => {
     const { action, ...fields } = route.request().postDataJSON()
     try {
+      const before = await readFile(path, 'utf8')
       const result =
         action === 'prepare' ? { prepared: await editor.prepare(fields) } : await editor.apply(fields)
+      if ('changed' in result && result.changed) {
+        staleBody = before
+        await page.evaluate(() => window.dispatchEvent(new Event('vite:beforeFullReload')))
+      }
       await route.fulfill({ json: { ok: true, ...result } })
     } catch (error) {
       if (!(error instanceof EditError)) throw error
@@ -92,7 +116,7 @@ async function selectPhrase(page: Page) {
 test.describe('one correction per tab', () => {
   test.use({ hasTouch: true, baseURL: 'https://blog-edit.invalid' })
 
-  test('keyboard preview, touch save, ordinary reload, undo and conflict', async ({ page }) => {
+  test('keyboard preview, automatic recovery after save and undo, and conflict', async ({ page }) => {
     const root = await mkdtemp(join(tmpdir(), 'blog-edit-browser-'))
     try {
       const path = await fixture(page, root)
@@ -123,15 +147,18 @@ test.describe('one correction per tab', () => {
         }
       }
       await button('Save').tap()
+      const editor = page.locator('[data-blog-edit]')
+      await expect(editor).toHaveAttribute('data-version', fileVersion(Buffer.from(edited)))
+      await expect(editor.getByRole('status')).toHaveText('Saved')
       await expect(button('Undo')).toBeVisible()
       expect(await readFile(path, 'utf8')).toBe(edited)
-      await page.reload()
       await expect(page.locator('#post-content .rv-mark')).toHaveText('second draft')
       await button('Undo').tap()
+      await expect(editor).toHaveAttribute('data-version', fileVersion(Buffer.from(original)))
       await expect(button('Undo')).toBeHidden()
       expect(await readFile(path, 'utf8')).toBe(original)
-      await page.reload()
       await expect(page.locator('#post-content p')).toHaveText(original)
+      expect(await page.evaluate((key) => sessionStorage.getItem(key), 'blog-edit:pending:' + slug)).toBeNull()
       await selectPhrase(page)
       await button('Edit').tap()
       await input.fill('other draft')

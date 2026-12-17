@@ -1,5 +1,5 @@
 import { constants } from 'node:fs'
-import { open } from 'node:fs/promises'
+import fs from 'node:fs/promises'
 import { join } from 'node:path'
 import { parseFrontmatter } from '@astrojs/markdown-remark'
 import { fileVersion } from '@/lib/dev/blog-edit/sourceFile'
@@ -16,13 +16,15 @@ export async function postVersion(post: Post, root = process.cwd()) {
   if (!validateSlug(post.slug).ok || post.id !== `${post.slug}.md`) return
   const path = join(root, 'src/content/blog', post.id)
   try {
-    const file = await open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
+    const file = await fs.open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
     try {
       const stat = await file.stat()
       if (!stat.isFile() || stat.nlink !== 1) return
       const bytes = await file.readFile()
-      const { content } = parseFrontmatter(bytes.toString(), { frontmatter: 'empty-with-spaces' })
+      const text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(bytes)
+      const { content } = parseFrontmatter(text, { frontmatter: 'empty-with-spaces' })
       if (content.trim() === post.body.trim()) return fileVersion(bytes)
+      return { stale: true } as const
     } finally {
       await file.close()
     }

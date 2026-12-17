@@ -2,6 +2,7 @@ import type { Action } from './actions'
 import { copyDraft, renderDiff, selectedPhrase, wrap, type Phrase } from './phrase'
 
 const gap = 10
+const pointerGuardMs = 500
 
 export class EditView {
   private readonly status: HTMLElement
@@ -10,18 +11,33 @@ export class EditView {
   private selection?: Phrase
   private mark?: HTMLElement
   private input?: HTMLElement
+  private pointerTimer?: number
+  private press?: 'current' | 'blocked'
 
   constructor(
     readonly article: HTMLElement,
     private readonly root: HTMLElement,
   ) {
     this.status = root.querySelector('[role=status]')!
+    this.status.tabIndex = -1
     this.diff = root.querySelector('[data-rv-diff]')!
     this.buttons = Array.from(root.querySelectorAll('button[data-action]'))
   }
 
   listen(run: (action: Action) => void, idle: () => boolean) {
+    this.root.addEventListener(
+      'pointerdown',
+      () => {
+        this.press = this.pointerTimer === undefined ? 'current' : 'blocked'
+      },
+      true,
+    )
     this.root.addEventListener('click', (event) => {
+      if (event.detail > 0) {
+        const blocked = this.pointerTimer !== undefined || this.press === 'blocked'
+        this.press = undefined
+        if (blocked) return
+      }
       const target = event.target
       if (!(target instanceof Element)) return
       const button = target.closest('button')
@@ -29,7 +45,7 @@ export class EditView {
         run(button.dataset.action as Action)
     })
     this.root.addEventListener('mousedown', (event) => {
-      if (this.selection) event.preventDefault()
+      if (this.selection || this.pointerTimer !== undefined) event.preventDefault()
     })
     document.addEventListener('selectionchange', () => {
       if (!idle() || this.root.contains(document.activeElement)) return
@@ -39,6 +55,10 @@ export class EditView {
     })
     document.addEventListener('keydown', (event) => {
       if (event.isComposing) return
+      if (event.target === this.status && (event.key === 'Enter' || event.key === ' ')) {
+        event.preventDefault()
+        return
+      }
       if (event.repeat && event.key === 'Enter' && this.root.contains(event.target as Node)) {
         event.preventDefault()
         return
@@ -96,10 +116,25 @@ export class EditView {
     this.root.hidden = false
     this.status.textContent = message
     this.diff.replaceChildren()
+    if (!actions.includes('edit')) this.guardPointer()
     for (const button of this.buttons) {
       button.hidden = !actions.includes(button.dataset.action as Action)
       button.disabled = false
     }
+  }
+
+  // A second tap or a held press can land on a new action in the same spot.
+  private guardPointer() {
+    if (this.press) this.press = 'blocked'
+    window.clearTimeout(this.pointerTimer)
+    for (const button of this.buttons) button.style.pointerEvents = 'none'
+    this.pointerTimer = window.setTimeout(() => this.releasePointer(), pointerGuardMs)
+  }
+
+  private releasePointer() {
+    window.clearTimeout(this.pointerTimer)
+    this.pointerTimer = undefined
+    for (const button of this.buttons) button.style.pointerEvents = ''
   }
 
   private button(action: Action) {
@@ -110,6 +145,26 @@ export class EditView {
     this.button(action).focus()
   }
 
+  focusStatus() {
+    this.status.focus()
+  }
+
+  revealConflict() {
+    const copy = this.button('copy')
+    this.root.style.scrollMarginTop = `calc(var(--header-spacer-height, 0px) + ${gap}px)`
+    copy.focus({ preventScroll: true })
+    const reveal = () => {
+      if (document.activeElement !== copy) return
+      this.root.scrollIntoView({ block: 'start', behavior: 'instant' })
+      if (copy.getBoundingClientRect().bottom > innerHeight) copy.scrollIntoView({ block: 'nearest' })
+    }
+    reveal()
+    // Reload can restore the previous scroll position after the module runs.
+    if (document.readyState !== 'complete') {
+      window.addEventListener('pageshow', () => requestAnimationFrame(reveal), { once: true })
+    }
+  }
+
   busy() {
     this.buttons.forEach((button) => {
       button.disabled = true
@@ -117,7 +172,7 @@ export class EditView {
     if (this.input) this.input.contentEditable = 'false'
   }
 
-  edit(text: string, changed: (value: string) => void) {
+  edit(text: string, fresh: boolean, changed: (value: string) => void) {
     if (!this.mark) return
     this.input?.remove()
     this.mark.className = 'rv-mark rv-mark--editing'
@@ -137,7 +192,9 @@ export class EditView {
       }
     })
     input.focus()
-    document.getSelection()?.selectAllChildren(input)
+    const selection = document.getSelection()
+    if (fresh) selection?.selectAllChildren(input)
+    else selection?.collapse(input, input.childNodes.length)
   }
 
   validate(text: string) {
@@ -170,6 +227,7 @@ export class EditView {
   }
 
   clear(text?: string) {
+    this.releasePointer()
     this.selection = undefined
     this.root.hidden = true
     this.input?.remove()

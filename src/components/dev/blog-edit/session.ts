@@ -106,7 +106,10 @@ const messages: Record<string, string> = {
   storage: 'This tab cannot keep the edit. Copy your draft before leaving.',
 }
 
-export function failureMessage(error: unknown) {
+export function failureMessage(error: unknown, selectedPhrase = '') {
+  if (error instanceof Error && error.message === 'unsupported' && /[‘’“”–—…]/.test(selectedPhrase)) {
+    return 'The page shows typographic punctuation that may differ from the source file. Choose Copy draft, then Cancel, and select a phrase without it.'
+  }
   return (
     (error instanceof Error && messages[error.message]) ||
     'Could not verify the change. Check the post and review your draft again.'

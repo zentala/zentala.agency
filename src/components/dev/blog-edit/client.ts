@@ -41,6 +41,7 @@ export class BlogEditor {
       this.view.attach()
       this.view.show('The post changed. Undo is unavailable for this version.', 'copy', 'accept')
       this.view.compare(change.oldText, change.newText)
+      this.view.revealConflict()
     } else if (saved) {
       this.view.attach(range)
       this.view.show('Saved', 'accept', 'undo')
@@ -53,6 +54,7 @@ export class BlogEditor {
         'cancel',
       )
       this.view.compare(change.oldText, change.newText)
+      this.view.revealConflict()
     } else {
       this.view.attach(range)
       this.draft(edit)
@@ -77,13 +79,13 @@ export class BlogEditor {
       this.view.focus('cancel')
       return
     }
-    this.draft(edit)
+    this.draft(edit, true)
   }
 
-  private draft(edit: Draft) {
+  private draft(edit: Draft, fresh = false) {
     this.preview = undefined
     this.view.show('', 'preview', 'cancel')
-    this.view.edit(edit.newText, (value) => {
+    this.view.edit(edit.newText, fresh, (value) => {
       edit.newText = value
       this.view.validate(value)
       try {
@@ -124,11 +126,12 @@ export class BlogEditor {
     this.pending = this.perform(action, edit)
       .catch((error) => {
         this.preview = undefined
-        const message = failureMessage(error)
+        const preparingDraft = !saved && (action === 'preview' || action === 'retry')
+        const message = failureMessage(error, preparingDraft ? change.oldText : undefined)
         if (saved) this.view.show(message, 'retry', 'copy', 'accept')
         else this.view.show(message, 'retry', 'revise', 'copy', 'cancel')
         this.view.compare(change.oldText, change.newText)
-        this.view.focus('retry')
+        this.view.focusStatus()
       })
       .finally(() => {
         this.pending = undefined
@@ -143,9 +146,9 @@ export class BlogEditor {
       const result = await compare(this.slug, this.version, edit)
       this.preview = result
       if (saved) this.view.show('Review the reversal.', 'save', 'accept')
-      else this.view.show('', 'save', 'revise', 'cancel')
+      else this.view.show('Review the change.', 'save', 'revise', 'cancel')
       this.view.compare(result.oldText, result.newText, true)
-      this.view.focus('save')
+      this.view.focusStatus()
       return
     }
     const request = saved && action === 'undo' ? edit.inverse : this.preview
@@ -168,6 +171,6 @@ export class BlogEditor {
         'undo',
       )
     }
-    this.view.focus('accept')
+    this.view.focusStatus()
   }
 }
