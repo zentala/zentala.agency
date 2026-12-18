@@ -9,11 +9,11 @@ test.describe('Homepage bento showcase', () => {
     const bento = page.locator('#bento-about-me')
     await expect(bento).toBeVisible()
     await expect(
-      bento.getByRole('heading', { name: 'Discovery & Strategy' }),
+      bento.getByRole('heading', { name: 'Opportunity Discovery' }),
     ).toBeVisible()
     await expect(
       bento.getByRole('heading', {
-        name: 'Your Hands-On CTO for an innovative project',
+        name: 'Technology should create growth, not just cut costs',
       }),
     ).toBeVisible()
 
