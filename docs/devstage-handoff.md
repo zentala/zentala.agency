@@ -139,3 +139,17 @@ Przeglądane na branchu `dev` repo zentala.agency. Wniosek ogólny: tak, nad tek
 3. Historia gatekeeperów: tylko anonimowo jako teza o silosach, nic identyfikującego klienta ani ludzi, tylko za wyraźną zgodą Pawła — Paweł obawia się, że publikacja mogłaby zaszkodzić zatrudnieniu.
 4. Stanowisko Pawła: doradza Red Hat Developer Portal zamiast gołego Backstage — wpisać do tekstów o wdrożeniu IDP.
 5. Nic nie publikować bez akceptacji Pawła; szkice zostają szkicami.
+
+## Odpowiedzi Pawła (2026-12-18) — surowiec do artykułów
+
+- **Gateway:** przez Backstage agent eksploruje katalog entities (nie ma w firmie innego centralnego katalogu), używa software templates i stawia repo na ich podstawie, czyta TechDocs, odkrywa API i integracje, może feedbackować repozytorium oceniając je względem standardów. Im większa firma i więcej mikroserwisów, tym większe znaczenie; agent przeszukuje katalog w poszukiwaniu bibliotek, żeby nie duplikować pracy.
+- **Agenci w portalu ≠ agenci korzystający z portalu.** To dwie różne rzeczy. Podobno agenci korzystają z portalu dużo więcej niż ludzie; agent stale sprawdza, co jest dostępne, jakie narzędzia, jak łączyć się z API — daje mu to połączenie z istniejącą infrastrukturą i unikanie duplikacji.
+- **Uprawnienia:** człowiek decyduje, co agentowi wolno; organizacja definiuje to w politykach Backstage. Domyślnie Paweł dałby agentowi głównie read-only oraz generowanie z software templates, bez akcji destruktywnych. Właścicielem jest zawsze człowiek albo zespół; agenci nie pracują autonomicznie, człowiek odbiera pracę.
+- **Red Hat Developer Portal:** dużo bardziej rozwinięty i dopracowany, lepszy design i UX, dużo mniej pracy, żeby zrobić z tego coś wartościowego.
+- **Kolejność startu:** podpiąć entities do katalogu → autoryzacja i użytkownicy → software templates → przejrzeć gotowe wtyczki i skonfigurować je pod infrastrukturę → dopiero po wyeksplorowaniu gotowych wtyczek rozbudowa, customizacja, integracja.
+- **Test onboardingu:** nowy deweloper dostaje tylko dostęp do portalu i zadanie — czy znajdzie infrastrukturę, dokumentację i sposób uzyskania dostępu, czy sam się onboarduje przez Backstage? Agent tworzący projekt musi wiedzieć, jaki software template użyć, jakie gotowe moduły są w katalogu, pobrać ich dokumentację i wiedzieć, z jakimi API się połączyć.
+- **Harness:** projektowany pod solo dev; Paweł nie wie jeszcze, co przenosi się do organizacji 500+, musi się zastanowić. Nie twierdzić w tekstach, że harness jest gotowy dla enterprise.
+- **Lease:** nie naprawia jednej awarii, zapobiega chaosowi równoległej pracy agentów na jednym komputerze: wzajemne edytowanie plików i konflikty, commitowanie cudzej niedokończonej pracy, niejasność co do którego brancha commitować, testy psujące się, bo inny agent w tym samym czasie tymczasowo zepsuł aplikację.
+- **Confidence throttle:** cztery progi pewności; tylko czwarty (najwyższy) poziom agent może wdrażać sam, do maksimum 3 story pointów; przy stabilniejszych systemach limit niższy. Tak agent robi self-improvement: samodzielnie wprowadza poprawki, co do których jest pewny i które są relatywnie proste.
+- **Pierwszy artykuł na DevStage:** gateway — szkic `docs/devstage-articles/backstage-agentic-gateway.draft.md` w PR #6, do akceptacji Pawła.
+- **Fragment-feedback:** Paweł nie kojarzy tego wątku z pracą nad artykułami i uważa, że coś pomieszałem. Nie wracać do tego w tym kontekście.
