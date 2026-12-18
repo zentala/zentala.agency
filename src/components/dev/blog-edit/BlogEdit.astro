@@ -85,6 +85,12 @@ const shown: Action[] = sample === 'saved' ? ['accept', 'undo'] : ['save', 'revi
     overflow-wrap: anywhere;
   }
 
+  #post-content .rv-ins--editing:empty,
+  #post-content .rv-ins--editing:has(> br:only-child) {
+    display: inline-block;
+    min-inline-size: calc(3 * var(--text-body, 1em));
+  }
+
   #post-content .rv-ins--editing:empty::before {
     content: '\200b';
   }

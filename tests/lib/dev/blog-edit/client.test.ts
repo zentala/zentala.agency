@@ -28,15 +28,17 @@ let requests: string[]
 let controls: HTMLElement
 let handler: Connect.NextHandleFunction
 let renderEditor: (version: unknown) => Promise<string>
+let editorStyles: string
 
 beforeAll(async () => {
-  // Compile the real branch that chooses scripts. Icons and styles do not affect it.
+  // Compile the editor markup and CSS, stubbing only child icons and shared styles.
   const filename = 'src/components/dev/blog-edit/BlogEdit.astro'
-  const { code } = await transform(await readFile(filename, 'utf8'), {
+  const { code, css } = await transform(await readFile(filename, 'utf8'), {
     filename,
     internalURL: 'astro/compiler-runtime',
     resolvePath: (id) => id,
   })
+  editorStyles = css.join('\n')
   const { outputText } = ts.transpileModule(code, {
     compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ESNext },
   })
@@ -347,6 +349,19 @@ it('rejects ambiguous words before editing', () => {
   button('edit').click()
   expect(controls.textContent).toContain('more than once')
   expect(requests).toEqual([])
+})
+
+it.each(['empty', 'placeholder break'])('reserves inline space for an empty replacement (%s)', async (kind) => {
+  document.body.append(Object.assign(document.createElement('style'), { textContent: editorStyles }))
+  await draft('')
+  const input = document.querySelector<HTMLElement>('[role=textbox]')!
+  if (kind === 'placeholder break') input.append(document.createElement('br'))
+  const empty = getComputedStyle(input)
+  expect(empty.display).toBe('inline-block')
+  expect(empty.minInlineSize).toContain('var(--text-body')
+  expect(input.textContent).toBe('')
+  input.textContent = replacement
+  expect(getComputedStyle(input).display).not.toBe('inline-block')
 })
 
 it('disables empty input and restores the paragraph on cancel', async () => {
