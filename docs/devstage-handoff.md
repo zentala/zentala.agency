@@ -7,7 +7,8 @@ Data: 2026-12-16 · Do wklejenia agentom obsługującym strony · Nic nie opubli
 - **Kupujący:** organizacje 500+; role: Head of Platform, CTO, VP Engineering.
 - **Szerzej niż Backstage:** DevEx + Agentic Experience. AX to DevEx, nie wizualny UX — agent nie korzysta z UI, tylko z API, komend i tekstu.
 - **Nie wykonawca, tylko rozwiązujący problemy.** W poprzedniej pracy IDP/Backstage ból wyglądał na chaos, brak centralizacji, management nie wiedział, co się dzieje, czasy reakcji były za wolne — ale Paweł był traktowany jako wdrożeniowiec, więc nigdy nie dowiedział się, co klienta naprawdę bolało. Nowa oferta ma zaczynać się od diagnozy, nie od wdrożenia.
-- **Teksty DevEx/AX przenosimy na DevStage.** zentala.agency linkuje do nich. Harness (własna fabryka oprogramowania Pawła) zostaje na agencji jako osobna, techniczna podstrona.
+- **Teksty DevEx/AX przenosimy na DevStage.** zentala.agency linkuje do nich.
+- **Harness engineering też na DevStage (decyzja Pawła 2026-12-18, zmienia wcześniejszy plan podstrony harness na agencji).** Uzasadnienie Pawła: Backstage integruje się z Developer Portalem, a jego naczelne hasło brzmi: **Backstage jest gateway'em dla agentów AI do infrastruktury i do systemu.** Harness jest więc częścią tej samej opowieści, nie osobnym tematem agencji.
 - **Wąskie gardło to ludzka uwaga.** Agenci produkują więcej treści i dokumentacji, niż ludzie chcą czytać; ambicja rośnie, bo produkcja jest tania, a czytanie nie.
 
 ## Najważniejszy nowy wątek: feedback na fragment, nie odpowiedź tekstowa
@@ -55,7 +56,7 @@ Zasada podziału: jeśli czytelnikiem jest Head of Platform/CTO kupujący platfo
 - `hidden-bottleneck-of-agentic-development.md` (786w, PL) — wąskie gardło; wersja EN na DevStage, PL może zostać na agencji.
 - `i-start-from-the-prototype.md` (1872w) — granica DevStage/agencja; propozycja: DevStage (bottleneck = projektowanie interfejsu), agencja linkuje.
 
-### C. Agencja — podstrona harness (zostaje, DevStage linkuje wybrane)
+### C. Harness engineering — też DevStage (decyzja 2026-12-18; wcześniej planowana podstrona agencji)
 - `software-factory-tour.mdx` (3144w), `software-factory-is-an-automated-sdlc.md` (648w)
 - `filesystem-is-your-agents-interface.md` (834w), `self-executing-instructions.md` (1337w, opublikowany — nie ruszać adresu bez przekierowania)
 - `repeatable-data-structures-agents-generate.md` (646w), `backlog-as-a-self-improvement-structure.md` (795w)
@@ -79,7 +80,7 @@ DevStage:
 
 zentala.agency:
 5. Usunąć przeniesione teksty z bloga, zostawić przekierowania na devstage.io dla opublikowanych (punkty A7–A9) i stronę/link sekcji „Developer & Agentic Experience → DevStage”.
-6. Harness jako osobna techniczna podstrona (grupa C), oddzielona od oferty dla właścicieli firm.
+6. Harness engineering też przechodzi na DevStage (grupa C); na agencji zostaje tylko link, bez osobnej podstrony harness.
 7. Nic nie publikować bez akceptacji Pawła; szkice zostają szkicami do czasu redakcji.
 
 ## Pytania do Pawła — runda 2 (kreatywna, odpowiedz głosowo)
@@ -130,7 +131,7 @@ Przeglądane na branchu `dev` repo zentala.agency. Wniosek ogólny: tak, nad tek
 
 ### Nie przenosić osobno — połączyć, rozwinąć albo zostawić w harnessie
 - Notatki „coming soon” (127–384w): `agents-leave-feedback-about-their-tooling.md`, `parallel-agents-in-one-repo.md`, `shaking-the-idea-tree.md`, `the-personal-knowledge-base-system.md`, `no-more-localhost-3000.md`, `markdown-and-mdx-as-the-substrate.md`, `autogeneration-agent-writes-its-own-environment.md` — to zalążki, nie artykuły. Rozwinąć w ramach cykli albo połączyć; nie publikować jako osobnych tekstów.
-- Harness (zostaje na agencji): `file-based-lease-for-parallel-agents.md` + `the-lease-one-writer-at-a-time.md` (duplikat, połączyć w jeden), `self-executing-instructions.md` (opublikowany — nie ruszać adresu bez przekierowania).
+- Harness (też na DevStage, decyzja 2026-12-18): `file-based-lease-for-parallel-agents.md` + `the-lease-one-writer-at-a-time.md` (duplikat, połączyć w jeden), `self-executing-instructions.md` (opublikowany — przenieść tylko z przekierowaniem ze starego adresu).
 
 ### Zasady redakcyjne przy migracji
 1. Każda statystyka: źródło + link + data, albo usunąć. Dziś prawie wszystkie teksty mają zero linków źródłowych.
