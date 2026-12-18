@@ -38,6 +38,13 @@ Nie musisz płacić za abonamenty. Self-hosting własnych aplikacji firmowych je
 
 Podobnie strona internetowa: kiedyś dostawałeś CMS-a. Dziś dostajesz konfigurację agenta — style, kolory, zasady projektowania zapisane tak, żeby agent sam produkował kolejne strony i treści w jednym standardzie.
 
+## To już działa u mnie
+
+- **Home Assistant i Zigbee**: konfiguracja sterowania domem i podłączanie urządzeń po Zigbee, opisane agentowi słowami, wykonane przez agenta.
+- **Model 3D pokoju w Blenderze**: sztukateria, dekoracje i kolory przełączane w modelu, zanim cokolwiek kupię albo zbuduję.
+- **Serwer i sieć**: własny VPN, wewnętrzny DNS, usługi pod własnymi domenami, praktyki bezpieczeństwa i system backupów.
+- **Content z głosówek**: ten artykuł powstał z dyktowania na spacerze; agent uporządkował, zweryfikował i przygotował szkic, pomysły są moje.
+
 ## Czego agent nie zrobi za Ciebie
 
 Agent potrzebuje narzędzi i kogoś, kto wie, o co go poprosić. Podstawowa wiedza techniczna decyduje, czy poprosisz o logo w wektorach, prezentację jako edytowalną stronę zamiast grafiki, model 3D w Blenderze zamiast obrazka.
