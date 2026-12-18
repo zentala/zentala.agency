@@ -19,3 +19,7 @@ Przykład spoza IT: znajomy montażysta filmów. Wprowadziłem go w agentów z u
 Bo kiedy inne branże osiągną wystarczający poziom złożoności, programiści znowu będą potrzebni: nad agentami, do koordynacji, wyboru architektury, oceny tego, co agenci produkują, rozwiązywania problemów.
 
 Wygra ten, kto połączy grupy programistów z kapitałem i biznesem, da im finansowanie i wsparcie, podłączy ich bezpośrednio do klientów i nie pozwoli im duplikować pracy. Pojedynczy programista robiący własne rozwiązanie przegra z systemem. System wygrywa.
+
+---
+
+*Łączę takie grupy z biznesem i buduję z nimi systemy: od pomysłu, przez prototyp, po sprzedaż. Jeśli masz kapitał, klientów albo wiedzę domenową i chcesz zbudować coś nowego, mogę to dla Ciebie zorganizować.*

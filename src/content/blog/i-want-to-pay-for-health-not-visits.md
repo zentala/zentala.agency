@@ -6,7 +6,7 @@ excerpt: 'Zapłaciłbym 30 tysięcy złotych za to, żeby ktoś znalazł przyczy
 published: false
 ---
 
-<!-- NOTE(intent): Polish draft for owner review. Personal health story: owner decides what gets published. Verify the 20% chronic fatigue figure before publishing; currently an un sourced thesis the owner heard. -->
+<!-- NOTE(intent): Polish draft for owner review. Personal health story: owner consented 2026-12-18 to publishing his personal knowledge/story; final text still needs his approval. Verify the 20% chronic fatigue figure before publishing; currently an un sourced thesis the owner heard. -->
 
 Zapłaciłbym 30 tysięcy złotych za to, żeby ktoś znalazł przyczynę mojego przewlekłego zmęczenia i mnie wyleczył.
 
@@ -34,3 +34,7 @@ Kto pierwszy zbuduje usługę, która sprzedaje zdrowie zamiast wizyt — abonam
 
 <!-- TODO(owner): provide chats/notes about chronic fatigue so the personal story and diagnostic difficulty can be described accurately. -->
 <!-- TODO(verify): source for chronic fatigue prevalence; do not publish the 20% figure without it. -->
+
+---
+
+*Takie systemy projektuję i buduję dla firm: od odkrycia niszy, przez prototyp, po wdrożenie z agentami i ludźmi, którzy biorą odpowiedzialność za wynik. Jeśli widzisz w swojej branży problem, którego nikt nie rozwiązuje, mogę pomóc Ci zbudować usługę wokół niego.*

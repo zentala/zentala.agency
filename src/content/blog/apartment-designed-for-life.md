@@ -21,3 +21,7 @@ Deweloper, który tego nie zrobi, zostanie podwykonawcą. Firmy technology-nativ
 To samo dotyczy jakości życia. Mieszkam na socjalistycznym osiedlu na Starej Ochocie i mieszka się tam świetnie: blisko miasta, dużo przestrzeni, usługi, kameralna atmosfera. Komuniści projektowali osiedla, żeby się w nich dobrze żyło. Wrócimy do projektowania jakości życia — mieszkań, w których człowiek jest aktywny, ćwiczy, rusza się, a technologia jest wpleciona we wszystko, zamiast przykuwać go do komputera.
 
 Ostatecznie zapłacisz za efekt: za to, że w tym mieszkaniu dobrze się żyje.
+
+---
+
+*Takie systemy — od projektu w 3D po automatykę i agentów — projektuję i buduję dla firm, które chcą sprzedawać efekt, a nie metry kwadratowe. Jeśli budujesz mieszkania albo produkty dla domu, mogę pomóc Ci zaprojektować tę warstwę wartości.*

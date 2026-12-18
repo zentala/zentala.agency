@@ -21,3 +21,7 @@ Nie znaczy to, że od razu zbankrutujesz. Może skurczą się przychody. Może z
 Wykonywanie pracy według standardu było kiedyś generowaniem wartości. Dzięki agentom i robotom staje się łatwe. Marża przenosi się tam, gdzie jest praca kreatywna i projektowanie systemów.
 
 Pytanie nie brzmi, czy to dotyczy twojej branży. Pytanie brzmi, czy będziesz tym, który buduje nowy system, czy tym, którego system zastąpi.
+
+---
+
+*Pomagam firmom budować te nowe systemy, zanim zrobi to ktoś inny: odkrywamy możliwości, prototypujemy i wdrażamy z agentami. Jeśli chcesz sprawdzić, co da się zbudować w Twojej branży, napisz do mnie.*
