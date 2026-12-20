@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { PanelChrome } from './PanelChrome'
 import { VersionTimeline } from './VersionTimeline'
 import { SnapshotView } from './SnapshotView'
@@ -53,16 +53,19 @@ export default function BlogVersionPanel({ collection, slug }: Props) {
     }
   }, [])
 
-  // Sync URL hash.
+  // Clear only our last selection, never a section link opened in the meantime.
+  const versionHash = primarySha ? `#v=${primarySha}` : ''
+  const panelHash =
+    diffMode && primarySha && diffPickSha ? `#diff=${primarySha}..${diffPickSha}` : versionHash
+  const lastPanelHash = useRef('')
   useEffect(() => {
-    if (diffMode && primarySha && diffPickSha) {
-      window.history.replaceState(null, '', `#diff=${primarySha}..${diffPickSha}`)
-    } else if (primarySha) {
-      window.history.replaceState(null, '', `#v=${primarySha}`)
-    } else {
-      window.history.replaceState(null, '', window.location.pathname + window.location.search)
-    }
-  }, [primarySha, diffPickSha, diffMode])
+    const previous = lastPanelHash.current
+    lastPanelHash.current = panelHash
+    const url = new URL(window.location.href)
+    if (url.hash === panelHash || (!panelHash && url.hash !== previous)) return
+    url.hash = panelHash
+    window.history.replaceState(window.history.state, '', url)
+  }, [panelHash])
 
   useEffect(() => {
     const controller = new AbortController()
