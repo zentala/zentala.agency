@@ -72,29 +72,26 @@ export function DiffDialog({ open, collection, slug, a, b, repoUrl, onClose, onS
       fetchVersion(collection, slug, a.sha, controller.signal),
       fetchVersion(collection, slug, b.sha, controller.signal),
     ])
-      .then(([va, vb]) => setState({ kind: 'ready', a: va, b: vb }))
+      .then(([va, vb]) => {
+        if (!controller.signal.aborted) setState({ kind: 'ready', a: va, b: vb })
+      })
       .catch((err: unknown) => {
-        if ((err as { name?: string })?.name === 'AbortError') return
+        if (controller.signal.aborted) return
         const message = err instanceof Error ? err.message : String(err)
         setState({ kind: 'error', message })
       })
     return () => controller.abort()
   }, [open, collection, slug, a, b])
 
+  // Only mount output for this ordered pair. Swapping must immediately
+  // discard the old rows, even before the next request starts.
+  const pair =
+    state.kind === 'ready' && state.a.sha === a?.sha && state.b.sha === b?.sha ? state : null
   useEffect(() => {
-    if (state.kind !== 'ready') return
     const el = containerRef.current
-    if (!el) return
-    const ta = new Date(state.a.sha === a?.sha ? a.date : b!.date).getTime()
-    const tb = new Date(state.b.sha === b?.sha ? b!.date : a!.date).getTime()
-    const [older, newer] = ta <= tb ? [state.a, state.b] : [state.b, state.a]
-    const patch = createPatch(
-      slug,
-      older.body,
-      newer.body,
-      `${older.sha.slice(0, 7)} (older)`,
-      `${newer.sha.slice(0, 7)} (newer)`,
-    )
+    if (!pair || !el) return
+    // Per-side headers would make diff2html treat this as a file rename.
+    const patch = createPatch(slug, pair.a.body, pair.b.body)
     const rawHtml = diffHtml(patch, {
       drawFileList: false,
       outputFormat: 'side-by-side',
@@ -102,7 +99,7 @@ export function DiffDialog({ open, collection, slug, a, b, repoUrl, onClose, onS
       colorScheme: ColorSchemeType.DARK,
     })
     el.replaceChildren(...parseToNodes(sanitizeSnapshot(rawHtml)))
-  }, [state, slug, a, b])
+  }, [pair, slug])
 
   const ghUrl = repoUrl && a && b ? `${repoUrl}/compare/${a.sha}..${b.sha}` : null
 
@@ -121,7 +118,7 @@ export function DiffDialog({ open, collection, slug, a, b, repoUrl, onClose, onS
             <strong>Diff</strong>
             {a && b && (
               <span className={styles.diffShaPair}>
-                <code>{a.shortSha}</code> ↔ <code>{b.shortSha}</code>
+                A <code>{a.shortSha}</code> ↔ B <code>{b.shortSha}</code>
               </span>
             )}
           </div>
@@ -154,7 +151,7 @@ export function DiffDialog({ open, collection, slug, a, b, repoUrl, onClose, onS
         {state.kind === 'idle' && <div className={styles.state}>Pick two versions.</div>}
         {state.kind === 'loading' && <div className={styles.state}>Loading diff…</div>}
         {state.kind === 'error' && <div className={styles.state}>{state.message}</div>}
-        <div ref={containerRef} className={styles.diffBody} hidden={state.kind !== 'ready'} />
+        {pair && <div ref={containerRef} className={styles.diffBody} />}
       </div>
     </dialog>
   )

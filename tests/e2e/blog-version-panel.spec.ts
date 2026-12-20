@@ -1,6 +1,11 @@
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page } from '@playwright/test'
 
 const POST_URL = '/blog/autonomous-agents-on-backstage'
+
+async function openPanel(page: Page) {
+  await page.goto(POST_URL)
+  await page.getByRole('button', { name: 'Expand blog version panel' }).click()
+}
 
 test.describe('Blog Version Panel', () => {
   test('panel mounts on blog post in dev', async ({ page }) => {
@@ -12,27 +17,52 @@ test.describe('Blog Version Panel', () => {
   })
 
   test('timeline shows at least one entry', async ({ page }) => {
-    await page.goto(POST_URL)
+    await openPanel(page)
     const rows = page.locator('[role="listitem"][data-sha]')
     await expect(rows.first()).toBeVisible({ timeout: 20_000 })
     expect(await rows.count()).toBeGreaterThan(0)
   })
 
-  test('Ctrl+H toggles panel collapsed state', async ({ page }) => {
-    await page.goto(POST_URL)
-    await page.evaluate(() => window.localStorage.removeItem('blog-version-panel:collapsed'))
-    await page.reload()
-    const expanded = page.locator('[aria-label="Blog version history"]')
-    await expect(expanded).toBeVisible({ timeout: 15_000 })
-    await page.keyboard.press('Control+h')
-    const collapsed = page.locator('[aria-label="Expand blog version panel"]')
-    await expect(collapsed).toBeVisible()
-    await page.keyboard.press('Control+h')
-    await expect(expanded).toBeVisible()
-  })
+  for (const width of [390, 1280]) {
+    test(`keyboard access above other dev controls at ${width}px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 })
+      await page.goto(POST_URL)
+      const trigger = page.getByRole('button', { name: 'Expand blog version panel' })
+      const panel = page.getByLabel('Blog version history')
+      const collapse = page.getByRole('button', { name: 'Collapse blog version panel' })
+      await expect(trigger).toBeVisible({ timeout: 15_000 })
+      await trigger.focus()
+      await expect(trigger).toHaveCSS('outline-style', 'solid')
+      for (const control of [trigger, panel]) {
+        const box = (await control.boundingBox())!
+        expect(box.x).toBeLessThan(width / 2)
+        expect(box.x + box.width).toBeLessThanOrEqual(width)
+        expect(box.y).toBeGreaterThan(0)
+        expect(box.y + box.height).toBeLessThan(844 - 100)
+        for (const selector of ['[data-vsw]', '#zentala-chat-iframe', '[data-agentation-toolbar]', '#dev-toolbar-root']) {
+          const tool = page.locator(selector).first()
+          if (await tool.isVisible()) {
+            const other = (await tool.boundingBox())!
+            expect(box.y + box.height <= other.y || box.x + box.width <= other.x, selector).toBe(true)
+          }
+        }
+        if (control === trigger) {
+          await trigger.press('Enter')
+          await expect(collapse).toBeFocused()
+        }
+      }
+      await page.keyboard.press('Control+h')
+      await expect(trigger).toBeFocused()
+      await page.keyboard.press('Space')
+      await expect(collapse).toBeFocused()
+      await collapse.click()
+      await page.keyboard.press('Control+h')
+      await expect(panel).toBeVisible()
+    })
+  }
 
   test('clicking a non-HEAD SHA enters snapshot mode and writes URL hash', async ({ page }) => {
-    await page.goto(POST_URL)
+    await openPanel(page)
     const rows = page.locator('[role="listitem"][data-sha]')
     await expect(rows.first()).toBeVisible({ timeout: 20_000 })
     // Skip first row (HEAD = live restore); click second
@@ -46,7 +76,7 @@ test.describe('Blog Version Panel', () => {
   })
 
   test('snapshot mode replaces article body, restores when clicking HEAD row', async ({ page }) => {
-    await page.goto(POST_URL)
+    await openPanel(page)
     const rows = page.locator('[role="listitem"][data-sha]')
     await expect(rows.first()).toBeVisible({ timeout: 20_000 })
     const originalText = await page.locator('#post-content').innerText()
@@ -63,7 +93,7 @@ test.describe('Blog Version Panel', () => {
   })
 
   test('diff dialog opens with two-pick selection', async ({ page }) => {
-    await page.goto(POST_URL)
+    await openPanel(page)
     const rows = page.locator('[role="listitem"][data-sha]')
     await expect(rows.first()).toBeVisible({ timeout: 20_000 })
     await page.getByRole('button', { name: /Compare/ }).click()

@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import styles from './BlogVersionPanel.module.scss'
 
 const STORAGE_KEY = 'blog-version-panel:collapsed'
@@ -11,6 +11,14 @@ type Props = {
 export function PanelChrome({ children }: Props) {
   const [collapsed, setCollapsed] = useState<boolean>(true)
 
+  const toggleButton = useRef<HTMLButtonElement>(null)
+  const userToggle = useRef(false)
+
+  const toggle = useCallback(() => {
+    userToggle.current = true
+    setCollapsed((prev) => !prev)
+  }, [])
+
   useEffect(() => {
     try {
       const v = typeof window !== 'undefined' ? window.localStorage.getItem(STORAGE_KEY) : null
@@ -18,44 +26,35 @@ export function PanelChrome({ children }: Props) {
     } catch {
       // ignore — localStorage may be blocked
     }
-    function onToggle() {
-      setCollapsed((prev) => {
-        const next = !prev
-        try {
-          window.localStorage.setItem(STORAGE_KEY, next ? '1' : '0')
-        } catch {
-          // ignore
-        }
-        return next
-      })
-    }
-    window.addEventListener('blog-version-panel:toggle', onToggle)
-    return () => window.removeEventListener('blog-version-panel:toggle', onToggle)
-  }, [])
+    window.addEventListener('blog-version-panel:toggle', toggle)
+    return () => window.removeEventListener('blog-version-panel:toggle', toggle)
+  }, [toggle])
 
-  function toggle() {
-    setCollapsed((prev) => {
-      const next = !prev
-      try {
-        window.localStorage.setItem(STORAGE_KEY, next ? '1' : '0')
-      } catch {
-        // ignore
-      }
-      return next
-    })
-  }
+  useLayoutEffect(() => {
+    // Restoring a saved preference must not take focus from the article.
+    if (!userToggle.current) return
+    userToggle.current = false
+    toggleButton.current?.focus({ preventScroll: true })
+    try {
+      window.localStorage.setItem(STORAGE_KEY, collapsed ? '1' : '0')
+    } catch {
+      // The panel still works when storage is blocked.
+    }
+  }, [collapsed])
 
   if (collapsed) {
     return (
-      <div
+      <button
+        type="button"
+        ref={toggleButton}
         className={`${styles.panel} ${styles.panelCollapsed}`}
-        role="button"
+        aria-keyshortcuts="Control+h Meta+h"
         aria-label="Expand blog version panel"
         onClick={toggle}
         data-collapsed="true"
       >
-        ⟁
-      </div>
+        History
+      </button>
     )
   }
 
@@ -68,6 +67,8 @@ export function PanelChrome({ children }: Props) {
             ⌨
           </span>
           <button
+            type="button"
+            ref={toggleButton}
             className={styles.collapseBtn}
             onClick={toggle}
             aria-label="Collapse blog version panel"

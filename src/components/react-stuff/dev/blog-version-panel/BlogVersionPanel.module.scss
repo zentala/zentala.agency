@@ -6,10 +6,12 @@
 
 .panel {
   position: fixed;
-  right: 16px;
-  bottom: 16px;
-  width: 360px;
-  max-height: 70vh;
+  // Clear Agentation (5.5rem + 44px), the chat frame, Astro and the variant switcher.
+  --panel-bottom: 9rem;
+  left: 1rem;
+  bottom: var(--panel-bottom);
+  width: min(360px, 100vw - 2rem);
+  max-height: min(70dvh, 100dvh - var(--panel-bottom) - 1rem);
   background: var(--color-surface);
   color: var(--color-text);
   border: 1px solid var(--color-line);
@@ -20,16 +22,28 @@
   display: flex;
   flex-direction: column;
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
-  overflow: hidden;
+  overflow-y: auto;
+}
+
+// The open variant picker occupies the same corner.
+:global(body:has([data-vsw][open])) .panel:not(:has(dialog[open])) {
+  visibility: hidden;
 }
 
 .panelCollapsed {
-  width: 32px;
-  height: 32px;
+  width: auto;
+  min-height: 2.75rem;
+  padding: 0 0.875rem;
+  font-size: var(--text-sm);
+  background: var(--color-surface-raised);
+  border-color: var(--color-line-strong);
   cursor: pointer;
   align-items: center;
   justify-content: center;
-  display: flex;
+
+  &:hover {
+    background: var(--color-surface-card-hover);
+  }
 }
 
 .header {
@@ -293,6 +307,8 @@
 
 .diffHeader {
   display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   align-items: center;
   justify-content: space-between;
   padding: 10px 14px;
@@ -312,6 +328,7 @@
 
 .diffHeaderActions {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
 }
 
@@ -524,15 +541,7 @@
 }
 
 @media (max-width: 480px) {
-  .panel {
-    width: calc(100vw - 32px);
-  }
-
-  .panelCollapsed {
-    width: 24px;
-    height: 24px;
-    right: 8px;
-    bottom: 8px;
-    opacity: 0.6;
+  .diffActionBtn {
+    padding-inline: 6px;
   }
 }
