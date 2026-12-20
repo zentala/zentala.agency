@@ -75,9 +75,11 @@ Trzy struktury zamiast dwóch: backlog, improvements, feedback.
   PO planuje i wykonuje zadanie u siebie, bo w swoim repo ma kontekst: jak planować, jaka
   jest architektura. Rozszerza punkt 4 wyżej: backlog należy do repo z błędem, a gdy
   sprawa jest pilna, wykonanie też.
-- **Wspólne narzędzia do wykresów dla obu stron.**
+- **Wspólny zestaw interaktywnych wykresów i diagramów dla wszystkich moich stron na
+  Astro.** Każda strona bierze go z jednego pakietu i nadaje mu własny styl, żeby tekst
+  techniczny nie był ścianą tekstu.
 
-<!-- TODO(owner): "Narzędzia do renderowania wykresów na obu stronach i to lanych własne style i wydanie z grafikami" is unclear. Which two sites, and what is the self-improvement link: one shared chart tool with each site's own style? -->
+<!-- NOTE(intent): owner explanation 2026-12-20: the dictated "obu stronach" means this site and the other Astro sites; the idea is a shared package of nicer-than-Mermaid interactive charts and mechanism diagrams. Research item in the private BACKLOG. -->
 
 > Self improvement mechanisms in harness engineering. Backlog, Improvements, Feedback.
 > Wysyła zlecenie do PO innego agenta przez Herdr, ten planuje i wykonuje zadanie w swoim

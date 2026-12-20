@@ -8,7 +8,7 @@ published: false
 
 <!-- NOTE(intent): first editorial pass on the owner's 32-point dump (raw text: .plan/dumps/2026-12-07-two-article-dumps.md). Engineering points grouped under five theses; business points 26-31 moved to ai-advice-for-business-owners.md. Polish for review, translate to English before publication. -->
 <!-- TODO(owner): point 19 (headless UI + Line Icons, icon map as a skill) belongs to a separate design article. Keep it there? -->
-<!-- TODO(owner): the closing section on complexity is personal (Indonesia, own unemployment). Keep it, shorten it, or cut it? Rule 2 of authorship says keep only what the reader needs. -->
+<!-- NOTE(intent): owner decision 2026-12-20: closing section shortened, the Indonesia comparison removed. -->
 <!-- TODO(owner): point 13 says context windows may be limited "for political reasons". Without a source it reads as speculation; keep or drop? -->
 
 Agent napisze nowy kod szybko. Zmiana kodu, który już istnieje i jest złożony, idzie mu słabo. Przez cały 2026 rok pisałem z Claude i Codexem na najwyższych planach oprogramowanie dla siebie, firmy i klientów, po 15 latach pracy jako programista. Oto wąskie gardła, na które trafiłem.
@@ -53,4 +53,4 @@ Agent napisze nowy kod szybko. Zmiana kodu, który już istnieje i jest złożon
 
 ## Złożoność to nasz wybór
 
-Zachód, a moje pokolenie szczególnie, idzie w złożoność, bo to ona daje nam pracę. Kraje takie jak Indonezja, gdzie żyje się prościej, pokazują, ile praw i obowiązków sobie dołożyliśmy, żeby mieć co robić albo żeby móc cokolwiek zrobić. Wierzę, że przejdziemy do jeszcze większej złożoności. Każda firma będzie miała własny stack technologiczny. Intranet stanie się dostępny dla mniejszych firm, bo agenci jako pracownicy potrzebują miejsca, w którym działają i się komunikują.
+Złożoność to nasz wybór, bo to ona daje nam pracę. Wierzę, że przejdziemy do jeszcze większej złożoności. Każda firma będzie miała własny stack technologiczny. Intranet stanie się dostępny dla mniejszych firm, bo agenci jako pracownicy potrzebują miejsca, w którym działają i się komunikują.
