@@ -103,17 +103,27 @@ beforeEach(async () => {
   requests = []
   vi.stubGlobal('fetch', vi.fn(transport))
   Range.prototype.getBoundingClientRect = () => new DOMRect(20, 120, 30, 18)
+  // Keep one clock through every load(), including the editor mounted by recovery.
+  vi.useFakeTimers({
+    toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval', 'performance', 'Date'],
+  })
   await load()
 })
 
 afterEach(async () => {
-  window.dispatchEvent(new Event('pagehide'))
-  history.replaceState(null, '', initialUrl)
-  vi.useRealTimers()
-  sessionStorage.clear()
-  vi.unstubAllGlobals()
-  vi.restoreAllMocks()
-  await rm(root, { recursive: true, force: true })
+  try {
+    window.dispatchEvent(new Event('pagehide'))
+    // Run pending pointer guards and request timeouts before jsdom disappears.
+    await vi.runOnlyPendingTimersAsync()
+    expect(vi.getTimerCount()).toBe(0)
+  } finally {
+    vi.useRealTimers()
+    history.replaceState(null, '', initialUrl)
+    sessionStorage.clear()
+    vi.unstubAllGlobals()
+    vi.restoreAllMocks()
+    await rm(root, { recursive: true, force: true })
+  }
 })
 
 function button(name: Action) {
@@ -202,7 +212,6 @@ async function stalePage(body: string) {
   const { recover } = await import(/* @vite-ignore */ script!.getAttribute('src')!)
   document.body.innerHTML = '<article id="post-content"></article>'
   document.querySelector('article')!.textContent = body
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'setInterval', 'clearInterval'] })
   const reload = vi.fn()
   const get = vi.fn<typeof fetch>()
   vi.stubGlobal('fetch', get)
@@ -239,7 +248,6 @@ it.each(['save', 'undo'])('recovers a stale page once after %s and restores the 
   start()
   await vi.advanceTimersByTimeAsync(6000)
   expect(reload).toHaveBeenCalledOnce()
-  vi.useRealTimers()
   document.body.innerHTML = '<article id="post-content"></article>' + ready
   const article = document.querySelector('article')!
   for (const text of current.trim().split('\n\n')) {
@@ -486,7 +494,6 @@ const swaps = [
 for (const detail of [2, 1]) {
   for (const next of ['pointer', 'keyboard']) {
     it.each(swaps)(`guards %s → %s (detail ${detail}), allows ${next}`, async (from, to) => {
-      vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance', 'Date'] })
       await completeSwap(from)
       const bytes = await readFile(path)
       const key = sessionStorage.key(0)!
@@ -529,7 +536,6 @@ for (const detail of [2, 1]) {
 }
 
 it('ignores a press begun before the response and released after the guard expires', async () => {
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
   await draft()
   vi.advanceTimersByTime(1000)
   const pending = pointerClick('preview')
@@ -545,7 +551,6 @@ it('ignores a press begun before the response and released after the guard expir
 })
 
 it.each(['edit', 'revise'] as const)('guards Preview and Cancel after %s', async (action) => {
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout', 'performance'] })
   if (action === 'edit') select()
   else {
     await draft()
@@ -564,8 +569,23 @@ it.each(['edit', 'revise'] as const)('guards Preview and Cancel after %s', async
   expect(controls.hidden).toBe(true)
 })
 
+it('tracks the 500 ms pointer guards of both the detached and reloaded editors', async () => {
+  await draft()
+  const previous = button('preview')
+  await load()
+  const current = button('preview')
+  expect(previous.isConnected).toBe(false)
+  vi.advanceTimersByTime(499)
+  expect(vi.getTimerCount()).toBe(2)
+  expect(previous.style.pointerEvents).toBe('none')
+  expect(current.style.pointerEvents).toBe('none')
+  vi.advanceTimersByTime(1)
+  expect(previous.style.pointerEvents).toBe('')
+  expect(current.style.pointerEvents).toBe('')
+  expect(vi.getTimerCount()).toBe(0)
+})
+
 it('clears the pointer timer when Cancel closes the editor before any requests', async () => {
-  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] })
   await draft()
   vi.advanceTimersByTime(1)
   expect(vi.getTimerCount()).toBe(1)
