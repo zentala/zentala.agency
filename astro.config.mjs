@@ -30,16 +30,6 @@ const isAgentationReview =
   process.env.PUBLIC_AGENTATION_REVIEW === '1' &&
   Boolean(agentationToken)
 
-if (
-  !isBuild &&
-  process.env.PUBLIC_AGENTATION_REVIEW === '1' &&
-  !agentationToken
-) {
-  console.warn(
-    '[agentation] PUBLIC_AGENTATION_REVIEW=1 but AGENTATION_MCP_AUTH_TOKEN is missing: the toolbar renders without the sync proxy.',
-  )
-}
-
 /**
  * Same-origin proxy for the Agentation review widget. The broker token is added
  * here, server-side; the browser Origin is forwarded untouched so the backend's
@@ -77,7 +67,7 @@ RefreshRuntime.injectIntoGlobalHook(window)
 window.$RefreshReg$ = () => {}
 window.$RefreshSig$ = () => (type) => type
 window.__vite_plugin_react_preamble_installed__ = true
-import('/src/components/react-stuff/dev/agentation/mount.tsx')`,
+import('/src/components/react-stuff/dev/agentation/mount.tsx').then(({ mount }) => mount(${isAgentationReview}))`,
       )
     },
   },
@@ -131,14 +121,14 @@ export default defineConfig({
       watch: {
         usePolling: true,
       },
-      // agency.internal is reached through an HTTP proxy (PAC -> Caddy :2080) that cannot tunnel
-      // WebSockets, so the HMR client connects to the dev server directly. DEV_LAN_HOST is the
-      // server's LAN name (agency.matx.lan), so HMR also works from other computers on the LAN
-      // or VPN; without it only a browser on the same machine gets HMR.
+      // The Windows HTTP proxy cannot tunnel WebSockets. Elsewhere let Vite
+      // infer the WebSocket protocol, host and port from the client URL.
       hmr: {
         overlay: false,
-        host: process.env.DEV_LAN_HOST || 'localhost',
-        clientPort: Number(process.env.PORT) || 4300,
+        ...(process.platform === 'win32' && {
+          host: process.env.DEV_LAN_HOST || 'localhost',
+          clientPort: Number(process.env.PORT) || 4300,
+        }),
       },
       allowedHosts: ['agency.internal', 'agency.matx.lan', 'agency.mitx.lan', 'localhost'],
       proxy: isAgentationReview ? agentationProxy : undefined,
