@@ -101,36 +101,25 @@ const bentoStates = {
       </SectionContent>
     </BentoCard>
 
-    <!-- Row 1: Col 2 - R&D & Prototyping (1:1) -->
-    <BentoCard colSpan={1} rowSpan={1} padding="sm" class="group">
-      <!-- hoverState={bentoStates.prototyping} -->
-      <!-- I research the best path
-            to validate your idea. -->
+    <!-- Row 1: Col 2-3 - Headline (2:1), first on a phone -->
+    <BentoCard
+      colSpan={2}
+      rowSpan={1}
+      padding="sm"
+      class="max-[770px]:order-first min-[1001px]:![grid-column:2/span_2]"
+    >
       <SectionContent context="grid" prose={true}>
-        <div class="relative z-10">
-          <div class="mb-1 flex items-baseline gap-2">
-            <h3 class="m-0">Experiments & Prototyping</h3>
-            <PhaseLabel phase={2} />
-          </div>
-          <p class="text-sm leading-relaxed">
-            We test the strongest ideas fast: a rough-but-usable prototype,
-            real users, real numbers. No big build before there is evidence
-            it creates value.
-          </p>
-        </div>
-      </SectionContent>
-    </BentoCard>
-
-    <!-- Row 1: Col 3 - Holistic Design (1:1) -->
-    <BentoCard colSpan={1} rowSpan={1} padding="sm" class="group">
-      <!-- hoverState={bentoStates.logo} -->
-      <SectionContent context="grid" prose={true}>
-        <TagGroup class="mb-2" theme="label" tags={['Systems Thinking']} />
-        <h3>Systems, Not Tools</h3>
+        <TagGroup
+          class="mb-4 inline-flex gap-2"
+          theme="label"
+          tags={['Creation‑First']}
+        />
+        <h1 style="font-size: var(--text-h1-page); line-height: 1.2;">
+          I invent products and build the first working version
+        </h1>
         <p>
-          A tool alone changes little. I design the whole system around it —
-          offer, process, data, distribution and measurement — so technology
-          turns into revenue, not another subscription.
+          You get something people can use. Test the idea with real customers,
+          prove the concept, raise funding and move on with the business.
         </p>
       </SectionContent>
     </BentoCard>
@@ -352,30 +341,22 @@ const bentoStates = {
       </a>
     </BentoCard>
 
-    <!-- Row 3: Col 4 - Hands-On CTO (1:1) -->
+    <!-- Row 3: Col 4 - Experiments & Prototyping (1:1) -->
     <BentoCard colSpan={1} rowSpan={1} padding="sm" class="group">
+      <!-- hoverState={bentoStates.prototyping} -->
+      <!-- I research the best path
+            to validate your idea. -->
       <SectionContent context="grid" prose={true}>
-        <div class="flex h-full flex-col justify-between">
-          <div>
-            <TagGroup
-              class="mb-4 inline-flex gap-2"
-              theme="label"
-              tags={['Creation‑First']}
-            />
-            <!-- 'Systems Thinker' -->
-            <h1 style="font-size: var(--text-h2);">
-              I invent products and build the first working version
-            </h1>
-            <p>
-              You get something people can use. Test the idea with real
-              customers, prove the concept, raise funding and move on with
-              the business.
-            </p>
+        <div class="relative z-10">
+          <div class="mb-1 flex items-baseline gap-2">
+            <h3 class="m-0">Experiments & Prototyping</h3>
+            <PhaseLabel phase={2} />
           </div>
-          <div
-            class="mt-4 border-l-2 border-line pl-3 transition-colors duration-fast ease-standard group-hover:border-line-strong"
-          >
-          </div>
+          <p class="text-sm leading-relaxed">
+            We test the strongest ideas fast: a rough-but-usable prototype,
+            real users, real numbers. No big build before there is evidence
+            it creates value.
+          </p>
         </div>
       </SectionContent>
     </BentoCard>
@@ -400,8 +381,22 @@ const bentoStates = {
       </SectionContent>
     </BentoCard>
 
-    <!-- Row 4: Col 3-4 - Strategy to Execution (2:1) -->
-    <BentoCard colSpan={2} rowSpan={1} padding="sm" class="group">
+    <!-- Row 4: Col 3 - Holistic Design (1:1) -->
+    <BentoCard colSpan={1} rowSpan={1} padding="sm" class="group">
+      <!-- hoverState={bentoStates.logo} -->
+      <SectionContent context="grid" prose={true}>
+        <TagGroup class="mb-2" theme="label" tags={['Systems Thinking']} />
+        <h3>Systems, Not Tools</h3>
+        <p>
+          A tool alone changes little. I design the whole system around it —
+          offer, process, data, distribution and measurement — so technology
+          turns into revenue, not another subscription.
+        </p>
+      </SectionContent>
+    </BentoCard>
+
+    <!-- Row 4: Col 4 - Strategy to Execution (1:1) -->
+    <BentoCard colSpan={1} rowSpan={1} padding="sm" class="group">
       <!-- hoverState={bentoStates.logo} -->
       <!-- The whole card books the call. Raised above the z-10 content block,
            otherwise the text would swallow the click. -->
