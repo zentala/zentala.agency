@@ -1,6 +1,6 @@
 version: 1
 name: zentala-agency
-description: zentala.agency marketing site (Astro dev server, served from the dev worktree; http://agency.internal on mATX, http://agency.matx.lan:4300 from other computers on the LAN or VPN)
+description: zentala.agency marketing site (Astro dev server, served from the dev worktree; http://agency.matx.lan on the LAN and VPN; http://agency.internal redirects there on mATX)
 
 services:
   - name: dev
@@ -8,7 +8,7 @@ services:
     cwd: .
     cmd: [node, node_modules/astro/astro.js, dev, --port, '4300', --host]
     port: 4300
-    domain: agency.internal
+    domain: agency.matx.lan
     health: { type: http, port: 4300 }
     env:
       NODE_ENV: development
