@@ -1,0 +1,71 @@
+---
+/**
+ * One idea on /portfolio: icon, name, the problem it answers and a chevron. A link cell of
+ * a `.line-grid`. Ideas have no picture: nothing is built, and the card should not pretend.
+ */
+import CardContainer from './CardContainer.astro'
+import DraftBadge from '@/components/primitives/DraftBadge.astro'
+import SiteIcon from '@/components/primitives/SiteIcon.astro'
+import { creationHref, type Idea } from '@/lib/portfolio/creations'
+
+interface Props {
+  idea: Idea
+}
+
+const { idea } = Astro.props
+const { title, problem, icon, published } = idea.data
+---
+
+<CardContainer href={creationHref(idea)} class="idea-card group">
+  {published === false && <DraftBadge />}
+  <div class="idea">
+    <SiteIcon name={icon} size={32} class="idea__icon" />
+    <h3 class="idea__title">{title}</h3>
+    <p class="idea__problem">{problem}</p>
+    <p class="idea__more">
+      <span>Read the idea</span>
+      <SiteIcon name="next" size="sm" class="arrow-nudge" />
+    </p>
+  </div>
+</CardContainer>
+
+<style lang="scss">
+  @use '../../styles/components/cards' as *;
+
+  .idea {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+
+  .idea :global(.idea__icon) {
+    margin-bottom: 1.25rem;
+    color: var(--color-text-secondary);
+  }
+
+  .idea__title {
+    @extend %card-title;
+    font-size: var(--text-h4);
+  }
+
+  .idea__problem {
+    color: var(--color-text-muted);
+    line-height: 1.6;
+  }
+
+  .idea__more {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 1.5rem;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    transition: color var(--motion-fast) var(--ease-standard);
+  }
+
+  :global(.idea-card:hover) .idea__more,
+  :global(.idea-card:focus-visible) .idea__more {
+    color: var(--color-text);
+  }
+</style>

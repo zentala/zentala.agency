@@ -13,11 +13,11 @@ test.describe('Homepage bento showcase', () => {
     ).toBeVisible()
     await expect(
       bento.getByRole('heading', {
-        name: 'Technology should create growth, not just cut costs',
+        name: 'I invent products and build the first working version',
       }),
     ).toBeVisible()
 
-    const portfolioLink = bento.getByRole('link', { name: /See the portfolio/i })
+    const portfolioLink = bento.getByRole('link', { name: /See products and ideas/i })
     await expect(portfolioLink).toBeVisible()
     await expect(portfolioLink).toHaveAttribute('href', '/portfolio')
 

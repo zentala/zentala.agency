@@ -1,7 +1,7 @@
 apiVersion: backstage.io/v1alpha1
 kind: Component
 metadata:
-  name: ''
+  name: zentala-agency
   description: A digital showcase for innovation consulting and prototyping services.
   annotations:
     github.com/project-slug: zentala/zentala.agency

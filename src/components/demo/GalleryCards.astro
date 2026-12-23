@@ -2,10 +2,13 @@
 import GalleryEntry from './GalleryEntry.astro'
 import { loadGallerySamples } from './samples'
 import CardContainer from '@/components/cards/CardContainer.astro'
+import IdeaCard from '@/components/cards/IdeaCard.astro'
 import OfferCard from '@/components/cards/OfferCard.astro'
 import PortfolioItem from '@/components/cards/PortfolioItem.astro'
 import PostCard from '@/components/cards/PostCard.astro'
+import ProductCard from '@/components/cards/ProductCard.astro'
 import SeriesCard from '@/components/cards/SeriesCard.astro'
+import { getIdeas, getProducts } from '@/lib/portfolio/creations'
 
 const { post, seriesSlug, seriesTitle, seriesParts } =
   await loadGallerySamples()
@@ -17,6 +20,9 @@ const postProps = {
   authorVersion: post.data.author,
   link: `/blog/${post.slug}`,
 }
+const products = await getProducts()
+const withoutPicture = products.find((product) => !product.data.image)
+const ideas = (await getIdeas()).slice(0, 2)
 const newestSlug = seriesParts[seriesParts.length - 1].slug
 ---
 
@@ -71,6 +77,16 @@ const newestSlug = seriesParts[seriesParts.length - 1].slug
     subtitle="An NFC table and a robot for brand stores."
     tags={['iot', 'nfc']}
   />
+</GalleryEntry>
+
+<GalleryEntry id="product-card" cols={2}>
+  <ProductCard product={products[0]} wide />
+  <ProductCard product={products[1]} />
+  {withoutPicture && <ProductCard product={withoutPicture} />}
+</GalleryEntry>
+
+<GalleryEntry id="idea-card" cols={2}>
+  {ideas.map((idea) => <IdeaCard idea={idea} />)}
 </GalleryEntry>
 
 <GalleryEntry id="post-card" cols={3}>

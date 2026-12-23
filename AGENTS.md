@@ -62,7 +62,7 @@ src/
 ├── components/
 │   ├── primitives/         # UI primitives (CardBackgroundIcon, NoteBox, Tag, DraftBadge, ...)
 │   │   └── sections/       # line-grid primitives: Section, SectionHeader, SectionGrid, SectionBento, BentoCard, ...
-│   ├── cards/              # CardContainer, PostCard, SeriesCard, OfferCard, PortfolioItem
+│   ├── cards/              # CardContainer, PostCard, SeriesCard, OfferCard, ProductCard, IdeaCard, PortfolioItem
 │   ├── blog/               # post page components (PostMeta, PostNav, PostToc, ...)
 │   ├── demo/               # the /demo gallery (dev only): manifest, GalleryEntry, Gallery* sections
 │   ├── banners/            # banner system (see its README)
@@ -95,6 +95,12 @@ src/
 - Drafts use `published: false` (visible in dev, absent in production).
 - Never set `published: true` without the owner's separate review. A draft you judge ready gets `review: true` (shown as the Review marker in dev); details in [docs/agents/blog-content.md](docs/agents/blog-content.md).
 
+## Products and ideas
+
+- `/portfolio` is built from `src/content/products/*.md` and `src/content/ideas/*.md` through `src/lib/portfolio/creations.ts`. One switch per entry: `published: false` shows it only in dev with a Draft marker; `published: true` or no field shows it on the live site. `order` sorts.
+- **This repository is public.** An idea the owner has not released must not be committed, not even as a draft. Unreleased ideas live in the private `.plan/content/ideas/` of the main checkout and are read through `PRIVATE_IDEAS_DIR` (set in `pm3.yaml` for dev, never in CI). Releasing an idea means moving its file to `src/content/ideas/` after the owner names it.
+- Every product claim must be true today; a planned feature is written as planned.
+
 ## Local dev runs on mATX as `agency.internal`, under PM3 — never `localhost:PORT`
 
 Development runs on mATX (Windows 11, PowerShell) again since 2026-11-23: mITX broke after the 2026-11-21 move, so the owner moved back. The served checkout is the worktree `.plan/worktrees/dev` (branch `dev`); `main` is the deployed branch (a push to `main` deploys to GitHub Pages, a push to `dev` deploys nothing). Three rules, one after the other (owner, 2026-08-26, domain updated 2026-11-21):
@@ -107,7 +113,7 @@ Development runs on mATX (Windows 11, PowerShell) again since 2026-11-23: mITX b
 
 1. **ALWAYS `npm run build` before commit** (catches type errors).
 2. Commit messages: short, single-line, English.
-3. **Commit and push `dev` freely** (owner, 2026-11-23): no approval needed for commits or pushes to `dev`. Merging `dev` into `main` deploys the live site, so it waits for the owner's go.
+3. **Commit and push `dev` freely** (owner, 2026-11-23): no approval needed for commits or pushes to `dev`. Merging `dev` into `main` deploys the live site, so it waits for the owner's go. The order is always: work on a branch, merge to `dev`, build a release candidate from `dev` and show it to the owner, then merge to `main` when the owner says yes (owner, 2026-12-23).
 4. Use `--no-pager`: `git --no-pager log`, `git --no-pager diff`.
 5. Reference task numbers: `"feat: add hero #001"`.
 

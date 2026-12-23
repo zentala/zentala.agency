@@ -82,6 +82,7 @@ export default defineConfig({
     '/offer/backstage': '/about/capabilities/backstage',
     '/blog/index.old': '/blog',
     '/series/information-architecture': '/series/developer-experience',
+    '/case-studies/zntl-desk': '/portfolio/open-smart-desk',
   },
   markdown: {
     rehypePlugins: [rehypeParkedLinks],

@@ -15,3 +15,5 @@ services:
       PORT: '4300'
       DEV_LAN_HOST: agency.matx.lan
       PUBLIC_AGENTATION_REVIEW: '1'
+      # Ideas the owner has not released: kept outside this public repository.
+      PRIVATE_IDEAS_DIR: ../../content/ideas

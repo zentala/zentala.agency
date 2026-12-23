@@ -37,7 +37,7 @@ Let it implement nothing, and you get a backlog that grows faster than you read 
 
 ## The fix: grade the finding, not the code
 
-Each finding my review agents emit carries five fields. Two matter here:
+Each finding my review agents emit carries five fields. Three matter here:
 
 ```
 confidence:    high | medium | low

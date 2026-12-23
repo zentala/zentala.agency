@@ -1,0 +1,80 @@
+---
+import Layout from '@/layouts/Layout.astro'
+import Hero from '@/components/Hero.astro'
+import IdeaCard from '@/components/cards/IdeaCard.astro'
+import PortfolioItem from '@/components/cards/PortfolioItem.astro'
+import ProductCard from '@/components/cards/ProductCard.astro'
+import Section from '@/components/primitives/sections/Section.astro'
+import SectionHeader from '@/components/primitives/sections/SectionHeader.astro'
+import CTASection from '@/sections/home/CTASection.astro'
+import { CLIENT_WORK } from '@/lib/portfolio/client-work'
+import { getIdeas, getProducts } from '@/lib/portfolio/creations'
+
+const products = await getProducts()
+const ideas = await getIdeas()
+
+/** The first product is wide; a last one left alone in its row is wide too. */
+const isWide = (index: number) =>
+  index === 0 || (index === products.length - 1 && products.length % 2 === 0)
+---
+
+<Layout
+  title="Portfolio: products and ideas"
+  description="Products Paweł Żentała invented and built, from a standing desk that reminds you to move to terminals that survive a lost connection, and ideas waiting for a first version."
+>
+  <Hero
+    title="Products and ideas"
+    subtitle="What I invented, what I built, and what I would build next"
+  />
+
+  <Section id="products">
+    <SectionHeader
+      headline="Products"
+      subhead="Each one started with a problem I met at work or at home, and each one was built."
+    />
+    <div class="line-grid" style="--cols-wide: 2">
+      {
+        products.map((product, index) => (
+          <ProductCard product={product} wide={isWide(index)} />
+        ))
+      }
+    </div>
+  </Section>
+
+  {
+    ideas.length > 0 && (
+      <Section id="ideas">
+        <SectionHeader
+          headline="Ideas"
+          subhead="Problems I noticed and the product I would make for each. None of these is built yet. If one fits your business, we can make the first version together."
+        />
+        <div class="line-grid line-grid--fill-last">
+          {ideas.map((idea) => (
+            <IdeaCard idea={idea} />
+          ))}
+        </div>
+      </Section>
+    )
+  }
+
+  <Section id="client-work">
+    <SectionHeader
+      headline="Client work and experiments"
+      subhead="Work for companies, and the projects that taught me the most."
+    />
+    <div class="line-grid" style="--cols-wide: 2">
+      {
+        CLIENT_WORK.map((work) => (
+          <PortfolioItem key={work.title} {...work} />
+        ))
+      }
+    </div>
+  </Section>
+
+  <Section id="cta">
+    <CTASection
+      headline="Have an idea that needs a first version?"
+      subhead="Tell me about it. We will find the smallest version that shows if people want it."
+    />
+  </Section>
+</Layout>

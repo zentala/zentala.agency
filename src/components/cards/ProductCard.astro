@@ -1,0 +1,179 @@
+---
+/**
+ * One product on /portfolio: a picture band on top (or the icon on the raised surface
+ * when there is no picture yet), then the stage, the name, the problem it answers and a
+ * chevron. A link cell of a `.line-grid`; `wide` spans both columns and puts the text
+ * left (on the logo edge) and the picture right from 771px up.
+ */
+import { Image } from 'astro:assets'
+import DraftBadge from '@/components/primitives/DraftBadge.astro'
+import SiteIcon from '@/components/primitives/SiteIcon.astro'
+import {
+  creationHref,
+  STAGE_LABEL,
+  type Product,
+} from '@/lib/portfolio/creations'
+
+interface Props {
+  product: Product
+  wide?: boolean
+}
+
+const { product, wide = false } = Astro.props
+const { title, tagline, problem, icon, stage, image, imageAlt, published } =
+  product.data
+---
+
+<a
+  href={creationHref(product)}
+  class:list={[
+    'product-card group cell-interactive',
+    wide && 'product-card--wide',
+  ]}
+>
+  <div class="product-card__inner">
+    {published === false && <DraftBadge />}
+    <div class="product-card__media">
+      {
+        image ? (
+          <Image
+            src={image}
+            alt={imageAlt ?? ''}
+            widths={[480, 800, 1200, 1600]}
+            sizes={
+              wide
+                ? '(max-width: 770px) 100vw, 60vw'
+                : '(max-width: 770px) 100vw, 50vw'
+            }
+            class="product-card__image"
+          />
+        ) : (
+          <SiteIcon name={icon} size={64} class="product-card__icon" />
+        )
+      }
+    </div>
+    <div class="product-card__body">
+      <p class="product-card__stage">{STAGE_LABEL[stage]}</p>
+      <h3 class="product-card__title">{title}</h3>
+      <p class="product-card__tagline">{tagline}</p>
+      <p class="product-card__problem">{problem}</p>
+      <p class="product-card__more">
+        <span>How it works</span>
+        <SiteIcon name="next" size="sm" class="arrow-nudge" />
+      </p>
+    </div>
+  </div>
+</a>
+
+<style lang="scss">
+  @use '../../styles/variables' as *;
+  @use '../../styles/components/cards' as *;
+
+  .product-card__inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow: clip;
+    isolation: isolate;
+  }
+
+  /* The height sits on the band, never as aspect-ratio on the cell. */
+  .product-card__media {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: clamp(13rem, 25vw, 22rem);
+    overflow: clip;
+    border-bottom: 1px solid var(--color-line);
+    background-color: var(--color-surface-raised);
+    color: var(--color-text-subtle);
+  }
+
+  /* Pictures sit a step below the page's text in brightness. */
+  .product-card__image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top;
+    filter: brightness(0.75);
+  }
+
+  .product-card__body {
+    @include cell-padding;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .product-card__stage {
+    margin-bottom: 0.75rem;
+    color: var(--color-text-subtle);
+    font-size: var(--text-label);
+    letter-spacing: var(--tracking-label);
+    text-transform: uppercase;
+  }
+
+  .product-card__title {
+    @extend %card-title-medium;
+  }
+
+  .product-card__tagline {
+    color: var(--color-text);
+    font-size: var(--text-lead);
+  }
+
+  .product-card__problem {
+    margin-top: 0.75rem;
+    color: var(--color-text-muted);
+    line-height: 1.6;
+  }
+
+  .product-card__more {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 1.5rem;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+    transition: color var(--motion-fast) var(--ease-standard);
+  }
+
+  .product-card:hover .product-card__more,
+  .product-card:focus-visible .product-card__more {
+    color: var(--color-text);
+  }
+
+  .product-card--wide {
+    grid-column: 1 / -1;
+  }
+
+  @media (min-width: 771px) {
+    .product-card--wide .product-card__inner {
+      flex-direction: row-reverse;
+    }
+
+    .product-card--wide .product-card__media {
+      flex: 0 0 60%;
+      height: auto;
+      min-height: 26rem;
+      border-left: 1px solid var(--color-line);
+      border-bottom: 0;
+    }
+
+    .product-card--wide .product-card__image {
+      position: absolute;
+      inset: 0 0 0 auto;
+      width: 60%;
+    }
+
+    .product-card--wide .product-card__body {
+      justify-content: center;
+    }
+
+    .product-card--wide .product-card__more {
+      margin-top: 0;
+    }
+  }
+</style>

@@ -1,0 +1,136 @@
+---
+import { render } from 'astro:content'
+import { Image } from 'astro:assets'
+import Layout from '@/layouts/Layout.astro'
+import Button from '@/components/Button.astro'
+import DraftBadge from '@/components/primitives/DraftBadge.astro'
+import TagGroup from '@/components/primitives/TagGroup.astro'
+import Section from '@/components/primitives/sections/Section.astro'
+import SectionHeader from '@/components/primitives/sections/SectionHeader.astro'
+import CTASection from '@/sections/home/CTASection.astro'
+import {
+  getIdeas,
+  getProducts,
+  isProduct,
+  STAGE_LABEL,
+  type Creation,
+} from '@/lib/portfolio/creations'
+
+export async function getStaticPaths() {
+  const creations: Creation[] = [
+    ...(await getProducts()),
+    ...(await getIdeas()),
+  ]
+  return creations.map((creation) => ({
+    params: { slug: creation.id },
+    props: { creation },
+  }))
+}
+
+interface Props {
+  creation: Creation
+}
+
+const { creation } = Astro.props
+const { title, tagline, published } = creation.data
+const { Content } = await render(creation)
+
+const product = isProduct(creation) ? creation.data : undefined
+const label = product ? STAGE_LABEL[product.stage] : 'Idea, not built yet'
+const back = product
+  ? { href: '/portfolio#products', text: 'All products' }
+  : { href: '/portfolio#ideas', text: 'All ideas' }
+const cta = product
+  ? {
+      headline: 'Have an idea that needs a first version?',
+      subhead:
+        'Tell me about it. We will find the smallest version that shows if people want it.',
+    }
+  : {
+      headline: 'Want to build this one?',
+      subhead:
+        'If this idea fits your business, we can make the first version together.',
+    }
+---
+
+<Layout title={title} description={tagline}>
+  <Section>
+    {published === false && <DraftBadge placement="inline" />}
+    <SectionHeader
+      tag="h1"
+      eyebrow={label}
+      headline={title}
+      subhead={tagline}
+      compact
+    />
+    {
+      product?.image && (
+        <div class="creation__picture">
+          <Image
+            src={product.image}
+            alt={product.imageAlt ?? ''}
+            widths={[480, 800, 1200, 1600]}
+            sizes="(max-width: 1450px) 100vw, 1408px"
+            loading="eager"
+            class="creation__image"
+          />
+        </div>
+      )
+    }
+    <div class="content-grid content-grid--two-one">
+      <div class="padding-responsive-md">
+        <div class="creation__prose prose-blog prose max-w-3xl">
+          <Content />
+        </div>
+      </div>
+      <aside class="creation__aside padding-responsive-md">
+        {
+          product && product.tags.length > 0 && (
+            <TagGroup theme="label" tags={product.tags} />
+          )
+        }
+        {
+          product?.link && (
+            <Button
+              href={product.link}
+              text={product.linkLabel ?? 'Open the project'}
+              tier="primary"
+              target="_blank"
+            />
+          )
+        }
+        <Button href={back.href} text={back.text} tier="secondary" />
+      </aside>
+    </div>
+  </Section>
+
+  <Section id="cta">
+    <CTASection headline={cta.headline} subhead={cta.subhead} />
+  </Section>
+</Layout>
+
+<style>
+  .creation__picture {
+    border-bottom: 1px solid var(--color-line);
+  }
+
+  .creation__image {
+    display: block;
+    width: 100%;
+    max-height: 44rem;
+    object-fit: cover;
+    object-position: top;
+    filter: brightness(0.8);
+  }
+
+  .creation__prose > :global(:first-child) {
+    margin-top: 0;
+  }
+
+  .creation__aside {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+</style>

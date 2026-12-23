@@ -26,6 +26,21 @@ export const CARDS_GROUP: GalleryGroup = {
       props: 'title, subtitle, link, linkTitle, tags, key',
     },
     {
+      id: 'product-card',
+      name: 'ProductCard',
+      path: 'cards/ProductCard.astro',
+      purpose:
+        'Product on /portfolio: picture band (or icon), stage, name and the problem it answers.',
+      props: 'product, wide (false)',
+    },
+    {
+      id: 'idea-card',
+      name: 'IdeaCard',
+      path: 'cards/IdeaCard.astro',
+      purpose: 'Idea on /portfolio: icon, name and the problem it answers.',
+      props: 'idea',
+    },
+    {
       id: 'post-card',
       name: 'PostCard',
       path: 'cards/PostCard.astro',

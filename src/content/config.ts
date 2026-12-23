@@ -79,7 +79,62 @@ const seriesDescriptionsCollection = defineCollection({
   }),
 })
 
+// Portfolio: things invented and built (`products`) and things only invented (`ideas`).
+// `published: false` hides an entry in production; it stays visible in dev as a draft.
+const creationFields = {
+  title: z.string(),
+  // One sentence: what it is.
+  tagline: z.string(),
+  // One or two sentences for the card: the problem it answers.
+  problem: z.string(),
+  // A meaning from src/lib/icons/icon-map.ts.
+  icon: z.string(),
+  order: z.number(),
+  published: z.boolean().optional(),
+}
+
+const productsCollection = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/products' }),
+  schema: ({ image }) =>
+    z.object({
+      ...creationFields,
+      stage: z.enum([
+        'released',
+        'release-soon',
+        'in-development',
+        'prototype',
+      ]),
+      image: image().optional(),
+      imageAlt: z.string().optional(),
+      link: z.string().url().optional(),
+      linkLabel: z.string().optional(),
+      tags: z.array(z.string()).default([]),
+    }),
+})
+
+const ideaSchema = z.object(creationFields)
+
+const ideasCollection = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/ideas' }),
+  schema: ideaSchema,
+})
+
+// This repository is public, so ideas the owner has not released live outside it.
+// PRIVATE_IDEAS_DIR (pm3.yaml, never CI) points at them, relative to the project root.
+const PRIVATE_IDEAS_DIR = process.env.PRIVATE_IDEAS_DIR
+
+const privateIdeasCollection = defineCollection({
+  loader: glob({
+    pattern: PRIVATE_IDEAS_DIR ? '*.md' : [],
+    base: PRIVATE_IDEAS_DIR ?? './src/content/ideas',
+  }),
+  schema: ideaSchema,
+})
+
 export const collections = {
+  products: productsCollection,
+  ideas: ideasCollection,
+  privateIdeas: privateIdeasCollection,
   blog: blogCollection,
   linkedin: linkedinCollection,
   authors: authorCollection,

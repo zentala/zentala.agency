@@ -1,7 +1,7 @@
 /**
  * Public copy of /about/capabilities (English), from the accepted sketch of
  * owner decision DB-9 A. Every claim comes from a public page: the home page,
- * the old capabilities cards, /portfolio, /case-studies/zntl-desk, the Backstage
+ * the old capabilities cards, /portfolio, /portfolio/open-smart-desk, the Backstage
  * and harness offers, and the stack in package.json.
  * CAVEAT: claims still to be confirmed by the owner: the Ubudu proof line, "teams
  * of 50 to 200+ developers" (the outcome proof and the Developer portals area),
@@ -40,8 +40,8 @@ export const OUTCOMES = {
       icon: 'team',
       title: 'Products built for people',
       body: 'I design in code and for the person using it, so the screen you approve is the screen that ships.',
-      proof: 'zntlDesk: a desk designed to change sitting habits',
-      href: '/case-studies/zntl-desk',
+      proof: 'Open Smart Desk: a desk designed to change sitting habits',
+      href: '/portfolio/open-smart-desk',
     },
     {
       icon: 'solution',
@@ -254,8 +254,8 @@ export const AREAS = {
       icon: 'design',
       title: 'Product & UX design',
       body: 'Interfaces designed in code, for the person using them.',
-      href: '/case-studies/zntl-desk',
-      linkLabel: 'zntlDesk case study',
+      href: '/portfolio/open-smart-desk',
+      linkLabel: 'Open Smart Desk',
       facts: [
         'Code-first UI and UX design',
         'Interface design, information architecture',

@@ -21,11 +21,6 @@ export const PARKED_LINKS: readonly ParkedLink[] = [
     reenableWhen: 'the subdomain resolves and serves the site',
   },
   {
-    url: 'https://ideas.zentala.agency/',
-    reason: 'subdomain not deployed (ENOTFOUND)',
-    reenableWhen: 'the subdomain resolves and serves the site',
-  },
-  {
     url: 'https://gpnf.labs.zentala.agency/',
     reason: 'subdomain not deployed (ENOTFOUND)',
     reenableWhen: 'the gPNF prototype is deployed again',

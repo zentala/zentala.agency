@@ -59,9 +59,9 @@ That is the entire shim for `open-md`. The real logic sits in its own folder
 (`open-md/render-md.mjs`); the shim on `PATH` is a one-liner, because `PATH` does not
 recurse into subfolders and keeping it flat keeps it stable as commands are added.
 
-## The 10 I use most
+## The nine I use most
 
-All ten live in `~/.claude/bin/`, one `PATH` entry, each with a POSIX shim and a
+All nine live in `~/.claude/bin/`, one `PATH` entry, each with a POSIX shim and a
 `.cmd` twin so the same name works from Git Bash, PowerShell, and cmd alike.
 
 | Command | What it does | A real call | Why it exists |

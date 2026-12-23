@@ -7,7 +7,6 @@ import { isParkedLink } from '@/lib/links/parked'
 export interface PortfolioItemProps {
   title: string
   subtitle: string
-  image?: string
   link?: string
   linkTitle?: string
   key: string
@@ -32,9 +31,7 @@ const target =
   class="portfolio-item"
   data-key={key}
 >
-  <!-- {image && <img src={image} alt={title} class="portfolio-item__image" />} -->
-
-  <h2 class="portfolio-item__title">{title}</h2>
+  <h3 class="portfolio-item__title">{title}</h3>
   <p class="portfolio-item__subtitle">{subtitle}</p>
 
   {
@@ -101,20 +98,8 @@ const target =
     }
   }
 
-  .portfolio-item__image {
-    width: 100%;
-    height: 12rem; /* h-48 */
-    object-fit: cover;
-    margin-bottom: 1rem;
-    border-radius: 0.5rem;
-  }
-
   /* Responsive typography */
   @media (max-width: 770px) {
-    .portfolio-item__title {
-      font-size: 1.25rem; /* text-xl */
-    }
-
     .portfolio-item__subtitle {
       font-size: 1rem; /* text-base */
     }
@@ -126,10 +111,6 @@ const target =
   }
 
   @media (max-width: 480px) {
-    .portfolio-item__title {
-      font-size: 1.125rem; /* text-lg */
-    }
-
     .portfolio-item__subtitle {
       font-size: 0.875rem; /* text-sm */
     }
