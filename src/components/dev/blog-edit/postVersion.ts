@@ -16,6 +16,8 @@ export async function postVersion(post: Post, root = process.cwd()) {
   if (!validateSlug(post.slug).ok || post.id !== `${post.slug}.md`) return
   const path = join(root, 'src/content/blog', post.id)
   try {
+    // Windows has no O_NOFOLLOW, so a symlink is refused here too.
+    if ((await fs.lstat(path)).isSymbolicLink()) return
     const file = await fs.open(path, constants.O_RDONLY | constants.O_NOFOLLOW | constants.O_NONBLOCK)
     try {
       const stat = await file.stat()

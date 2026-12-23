@@ -49,9 +49,11 @@ it.each([
   const expected = prefix + newText + suffix
   await fs.writeFile(path, original)
   await fs.chmod(path, 0o764)
+  // Windows keeps only the read-only bit, so compare with what the disk stored.
+  const { mode } = await fs.stat(path)
   const saved = await editor.apply(await correction())
   await expectOnlyPost(expected)
-  expect((await fs.stat(path)).mode & 0o777).toBe(0o764)
+  expect((await fs.stat(path)).mode).toBe(mode)
   expect(saved.changed).toBe(true)
   expect(saved.version).toBe(createHash('sha256').update(expected).digest('hex'))
   expect(saved.inverse).toEqual({
