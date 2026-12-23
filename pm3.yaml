@@ -13,7 +13,10 @@ services:
     env:
       NODE_ENV: development
       PORT: '4300'
-      DEV_LAN_HOST: agency.matx.lan
+      # The machine name, not the site name: the HTTP proxy that serves the site name cannot carry WebSockets.
+      DEV_LAN_HOST: matx.lan
       PUBLIC_AGENTATION_REVIEW: '1'
+      # No Agentation server runs on port 4747 now, so the toolbar keeps comments in the browser. Remove to sync again.
+      AGENTATION_MCP_AUTH_TOKEN: ''
       # Ideas the owner has not released: kept outside this public repository.
       PRIVATE_IDEAS_DIR: ../../content/ideas
